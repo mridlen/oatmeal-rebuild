@@ -16,8 +16,8 @@ class NativeWindow {
   void show(bool on);
   void pump();                             // handle pending events, repaint
   int fd() const;                          // X connection (for hosts with posix fd support), -1 if not open
+  struct Impl;   // (backend-defined)
  private:
-  struct Impl;
   std::unique_ptr<Impl> d_;
 };
 

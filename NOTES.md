@@ -648,3 +648,23 @@ indices at or after the position; removal decrements them (also when the removed
 - Steinberg validator: tools/vst3validator (just the SDK with examples off; MinGW needs -municode). run_tests.sh [win]
   runs it on the bundle: 47/47 on Linux and on Windows (under Wine). clap_host_test/clap_gui_test also load the VST3
   module directly (it still exports clap_entry): render byte-identical, GUI test passes.
+
+## macOS build (GitHub Actions; no Mac here)
+- Repo: private github.com/mridlen/oatmeal-rebuild (source, ref/ without banks, assets/ = factory bank + skins;
+  third_party is cloned in CI at the pinned tags). Workflow .github/workflows/macos.yml on macos-latest (Apple
+  Silicon): `engine/build_plugin.sh mac` (universal arm64+x86_64, everything incl. tests; bundles ad-hoc signed —
+  arm64 refuses unsigned code), validator build, then run_tests.sh twice: native arm64 and OAT_RUN="arch -x86_64"
+  (the Intel slice under Rosetta). Artifacts: Oatmeal-macos.zip, test logs, GUI screenshots.
+- Apple Silicon has no 80-bit long double (long double == double, no x87). Simulated on Linux (sources with long
+  double -> double, OAT_NO_X87): 24/27 voice suites still bit-exact; chorus worst -129.9 dB, delay -194.8 dB, dist
+  -248.3 dB; random patch 2/40 + 2/200 records differ (different but valid patches). So arm64 just uses double.
+  Apple's libm may round differently from glibc in the last bit; the CI runs show the real numbers.
+- Platform layer: gui/window_cocoa.mm (NSView subclass created at runtime under a per-module name, so a CLAP and a VST3
+  copy in one host never share an ObjC class; flipped; CGImage of the xRGB framebuffer; Cmd = Ctrl, ctrl-click =
+  right click; trackpad scroll accumulated 16 pt per step), gui/dialog_cocoa.mm (modal NSOpenPanel / NSSavePanel /
+  NSAlert). libpng v1.6.44 built from source (FetchContent, no SIMD) — macOS ships zlib only. Settings:
+  ~/Library/Application Support/Oatmeal/skin. CLAP is a bundle (Oatmeal.clap/Contents/{MacOS,Resources}).
+- clap_gui_test on macOS: plugin/clap_gui_host_cocoa.mm (NSWindow host, events sent straight to the view,
+  screenshots via cacheDisplayInRect). The stand-in dialog step is Linux only (modal dialogs elsewhere).
+- run_tests.sh is now location independent (ROOT from the script; OAT_ROOT for voice_vs_dll), OAT_NOBUILD=1,
+  OAT_RUN prefix, OAT_SHOTS; macOS bash 3.2 compatible.

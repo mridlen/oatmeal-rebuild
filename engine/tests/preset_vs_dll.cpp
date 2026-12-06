@@ -2,6 +2,7 @@
 // original saved after loading that file into a fresh plugin (oathost savebank). The port loads the same file into
 // a fresh bank and must produce the identical bank chunk. Alternatively DIR/list.tsv: "NAME <TAB> file <TAB> file..."
 // (loaded in order), reference DIR/NAME.bank.
+#include <cstdlib>
 #include <vector>
 #include <cstdio>
 #include <cstring>
@@ -30,7 +31,13 @@ int main(int argc, char** argv) {
     Bank bank = initBank();
     bool wasBank = false;
     LoadResult r = LoadResult::Ok;
-    for (auto& f : srcs) { const auto in = readFile(f); r = loadAny(in.data(), in.size(), bank, 0, &wasBank); }
+    for (auto f : srcs) {
+      // the references name files in the original pack folder; OAT_PACK = where that pack is here (repo: assets/)
+      static const std::string kPack = "/home/mridlen/Dropbox/Apps/Fuzzpilz_Oatmeal_VSTi_All-In-One_Pack";
+      if (const char* pk = std::getenv("OAT_PACK"); pk && f.compare(0, kPack.size(), kPack) == 0) f = pk + f.substr(kPack.size());
+      static const std::string kRoot = "/home/mridlen/re/oatmeal";   // and OAT_ROOT = this repository
+      if (const char* rt = std::getenv("OAT_ROOT"); rt && f.compare(0, kRoot.size(), kRoot) == 0) f = rt + f.substr(kRoot.size());
+      const auto in = readFile(f); r = loadAny(in.data(), in.size(), bank, 0, &wasBank); }
     const auto out = saveBankChunk(bank);
     files++;
     size_t diff = 0, first = 0;

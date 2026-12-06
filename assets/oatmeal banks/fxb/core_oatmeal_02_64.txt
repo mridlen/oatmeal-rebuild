@@ -1,0 +1,9 @@
+This preset bank for Fuzzpilz's Oatmeal (http://bicycle-for-slugs.org) was created by hitting the random button and polishing up some of the results.
+Check rekkerd.org for more banks. If you find these presets useful in one of your projects please share the result with me!
+
+Thanks to Fuzzpilz for Oatmeal.
+
+Disclaimer: this is not a professional preset bank, use with caution.
+
+©2006 core
+http://www.rekkerd.org | loops@rekkerd.org

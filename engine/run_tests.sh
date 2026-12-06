@@ -9,7 +9,7 @@ set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd); E=$ROOT/engine; rc=0
 export OAT_ROOT=$ROOT
 PACK=$ROOT/assets; [ -f "$PACK/oatmealprs.dat" ] || PACK="$HOME/Dropbox/Apps/Fuzzpilz_Oatmeal_VSTi_All-In-One_Pack"
-BK=$PACK/oatmealprs.dat; SK="$PACK/oatmeal skins"
+BK=$PACK/oatmealprs.dat; SK="$PACK/oatmeal skins"; export OAT_PACK=$PACK
 OS=$(uname -s); MODE=${1:-native}
 wrap() {   # $1 = folder for wrapper scripts, $2 = command prefix, $3 = binary folder, $4 = suffix
   mkdir -p "$1"
