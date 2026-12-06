@@ -21,7 +21,7 @@ Parameter numbers (#) refer to `PARAMS.md` / `PARAM_DISPLAY.md`.
 | ✅ | Display values for every parameter | `PARAM_DISPLAY.md` |
 | ✅ S | Harness: host tempo (needed for any tempo-synced test) | env OAT_BPM -> audioMasterGetTime (the original reads only the tempo, flag 0x400); ref/p4/sync, p8/render |
 | ✅ S | Harness: pitch bend, CC, channel/poly aftertouch, sustain pedal events | raw MIDI lines (`m TIME STATUS D1 D2`), any channel |
-| ⬜ S | Harness: other sample rates (48k, 96k) in regression runs | coefficients depend on sr |
+| ✅ S | Harness: other sample rates (48k, 96k) in regression runs | full pack at 48k / 96k: 53-54 % bit-exact, 99.6 % within -60 dB, no level/spectrum difference |
 
 ## Phase 1 — Sound sources ✅ (size: L)
 | | Item | Params | Notes |

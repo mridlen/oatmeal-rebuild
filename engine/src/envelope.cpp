@@ -58,7 +58,7 @@ EnvelopeSettings EnvelopeSettings::fromProgram(const unsigned char* d, int off) 
 }
 
 void Envelope::setSampleRate(int sr) {
-  smooth_ = float(1.0 - std::pow(10.0, double(-1.f / (float(sr) * 0.0005f))));
+  smooth_ = float(1.0L - std::pow(10.0L, (long double)-1.f / ((long double)sr * (long double)0.0005f)));   // x87
 }
 
 float Envelope::shaped(const EnvelopeSettings& s) const {

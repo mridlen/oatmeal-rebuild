@@ -10,8 +10,9 @@
 using namespace oatmeal;
 int main(int argc, char** argv) {
   if (argc < 5) { fprintf(stderr, "usage: oatrender FILE PROGRAM EVENTS OUT.wav [TAIL [idx=value ...]]\n"); return 2; }
-  const int sr = 44100;
+  const int sr = getenv("OAT_SR") ? atoi(getenv("OAT_SR")) : 44100;   // as oathost render SR
   Synth s;
+  s.setSampleRate(sr);
   const auto f = readFile(argv[1]);
   // OAT_RAND (as oathost): emulate the original's pre-render rand() use. The harness's setProgram suspends the plugin
   // (chorus reset: rand() draws 65..128 of the seed-1 stream; the constructor took 1..64) with the program live at that

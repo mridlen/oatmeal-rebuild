@@ -711,6 +711,10 @@ indices at or after the position; removal decrements them (also when the removed
 - Result (2242): bit-exact 588, <= -120 dB 1257, -120..-90 dB 312, -90..-60 dB 74, > -60 dB 9, silent 2 (error
   energy relative to the reference). None of the 83 above -90 dB differs in level envelope (mean > 0.1 dB) or
   1/3-octave spectrum (> 0.5 dB): all are small sample offsets that FM / hard sync / high resonance enlarge.
+- Other sample rates (OAT_SR=48000 / 96000 in one.sh and oatrender): only fix needed was the envelope's 0.5 ms
+  smoothing coefficient, which must be 1 - 10^(-1/(sr*0.0005)) in extended precision (in double it differs from 48k on).
+  48k: bit-exact 1194, <= -120 dB 664, -120..-90 290, -90..-60 84, > -60 8. 96k: 1214 / 637 / 273 / 109 / 7.
+  No level / spectrum difference at either rate. (96k factory 1, -62 dB: Global transpose -48 + pitch bend, not chased.)
 - Known small residuals (not chased): a global free LFO at minimum speed with 24 st pitch depth (-90 dB on Init);
   M1 attack into an osc pitch target at high notes (Third_Raieck:49, -83 dB); XY driven by a MIDI CC (~1e-4 after
   the CC step).
