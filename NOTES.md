@@ -668,3 +668,11 @@ indices at or after the position; removal decrements them (also when the removed
   screenshots via cacheDisplayInRect). The stand-in dialog step is Linux only (modal dialogs elsewhere).
 - run_tests.sh is now location independent (ROOT from the script; OAT_ROOT for voice_vs_dll), OAT_NOBUILD=1,
   OAT_RUN prefix, OAT_SHOTS; macOS bash 3.2 compatible.
+- CI result (run 47657686203, macos-latest arm64 runner): both slices pass every DSP / preset / parameter / render
+  suite (arm64 render diffs exactly as the Linux double simulation predicted: fx 9.09e-13, rest as x87), plugin
+  render + state round trip, Cocoa GUI test (screenshots identical in look to Linux/Windows), validator 47/47 on both.
+  Random patch: arm64 38/40, 35/40, 8/8, 191/200 records exact; x86_64 under Rosetta 40/40, 36/40, 8/8, 199/200
+  (Apple libm / Rosetta x87 differ slightly from the DLL's CRT) — informational, generated patches stay valid.
+- Gotcha: macOS `tr` aborts on non-UTF-8 bytes (patch names) -> test wrappers use tr only for Wine (LC_ALL=C).
+- Package: CI artifact Oatmeal-macos.zip (Oatmeal.vst3 + Oatmeal.clap bundles, ad-hoc signed, README with the
+  quarantine command; not notarized — that needs a paid Apple Developer ID).
