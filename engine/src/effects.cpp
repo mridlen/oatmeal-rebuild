@@ -138,13 +138,13 @@ inline ld readFix(const float* b, uint32_t e) {   // 15.17 fixed position
 }
 }  // namespace
 
-void Chorus::reset(const Patch* p, int sr, Rand* rnd) {
+void Chorus::reset(const Patch* p, int sr, Rand* rnd, bool storeSpeed) {
   phase_ = 0; wp_ = 0; hold_ = 0; silent_ = true;
   prevL_ = hpL_ = prevR_ = hpR_ = 0.f;
   std::memset(bufL_, 0, sizeof bufL_); std::memset(bufR_, 0, sizeof bufR_);
   float d0 = 0.f, range = 0.f, spd = 0.f;
   if (p) {
-    speed_ = p->f(0x21a4);
+    if (storeSpeed) speed_ = p->f(0x21a4);
     const float fsr = float(sr);
     d0 = float((ld)fsr * (ld)p->f(0x21a8) * (ld)0.00100000005f);
     if (d0 > 32766.f) d0 = 32766.f;

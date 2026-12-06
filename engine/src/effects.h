@@ -30,7 +30,7 @@ class Chorus {
  public:
   // 10002810 (+ 100027e0 with a program: also stores the speed). With a program the random-walk delays and their
   // increments are drawn from rand() (4 draws per voice, 16 voices).
-  void reset(const Patch* p, int sr, Rand* rnd);
+  void reset(const Patch* p, int sr, Rand* rnd, bool storeSpeed = true);   // suspend (10002810) keeps the speed
   bool process(const Patch& p, int sr, float* L, float* R, int n, bool signal, Rand* rnd);
  private:
   float bufL_[0x8001] = {}, bufR_[0x8001] = {};   // +0x8, +0x2000c
@@ -97,7 +97,8 @@ class Effects {
   void setSamplesPerQuarter(double spq) { spq_ = spq; }
   void setRand(Rand* r) { rand_ = r; }
   // pre: rand stream for the chorus reset draws (default: the main stream)
-  void reset(const Patch* p = nullptr, Rand* pre = nullptr) { chorus_.reset(p, sr_, pre ? pre : rand_); delay_.reset(); reverb_.reset(); eq_.reset(); dist_.reset(); }
+  // storeSpeed: 100027e0 (constructor) also stores the chorus speed; the suspend reset (10002810) does not
+  void reset(const Patch* p = nullptr, Rand* pre = nullptr, bool storeSpeed = true) { chorus_.reset(p, sr_, pre ? pre : rand_, storeSpeed); delay_.reset(); reverb_.reset(); eq_.reset(); dist_.reset(); }
   // L/R: the block's summed voice output (n samples), replaced by the final output
   // cc / X / Y: the MIDI state's CC values and XY pad (smoothed + variation) for the distortion limit modulation
   void process(const Patch& p, float* L, float* R, int n, bool signal, const float* cc = nullptr, float X = 0.f, float Y = 0.f);

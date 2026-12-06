@@ -222,7 +222,9 @@ void Voice::noteOn(const Patch& p, int note, float vel, double freq, const Voice
       for (int u = 0; u < kUnison; u++)
         for (int k = 0; k < 2; k++) osc_[k][u].setPwmPhase(phase(p.pwmPhase(), p.pwmPhaseRand()));
   }
-  if (p.i(0x2278)) { lfo_[0].reset(&p, mainRand_); lfo_[1].reset(&p, mainRand_); }   // 10064089: LFO retrigger
+  // 10064089: LFO retrigger (0x2278) only decides for a re-struck voice; a new voice always resets its LFOs
+  // (1006401d jumps straight to the reset at 10064093)
+  if (!alreadySounding || p.i(0x2278)) { lfo_[0].reset(&p, mainRand_); lfo_[1].reset(&p, mainRand_); }
   sounding_ = true;
 }
 

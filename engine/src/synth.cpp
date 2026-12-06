@@ -36,12 +36,20 @@ void Synth::setTempo(double bpm) {
 
 void Synth::loadLive() {
   patch_.load(bank_[prog_].data(), ProgramRecord::kDataSize);
-  press_.resetXY(patch_);
   generation_++;
 }
 
+// The original (10047840) suspends first, with the outgoing program still live, even when i is the current program:
+// notes stop, effects reset (the chorus draws its 64 rand() values with the old program's settings), controllers clear.
+void Synth::suspend() {
+  nh_.allNotesOff();
+  press_.suspend(patch_);
+  fx_.reset(&patch_, &rand_, false);
+}
+
 void Synth::setProgram(int i) {
-  if (i < 0 || i > 63 || i == prog_) return;
+  if (i < 0 || i > 63) return;
+  suspend();
   storeLive();
   prog_ = i;
   loadLive();

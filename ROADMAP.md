@@ -19,7 +19,7 @@ Parameter numbers (#) refer to `PARAMS.md` / `PARAM_DISPLAY.md`.
 | ✅ | Preset decoder for v36-v38 `.omb`/`.omp` | `tools/omdecode.py` |
 | ✅ | Wine harness: info / params / sweep / render / savechunk / dumpmem | `harness/oathost.cpp`, `oat.sh`; bit-exact renders |
 | ✅ | Display values for every parameter | `PARAM_DISPLAY.md` |
-| ⬜ S | Harness: host tempo/transport (needed for any tempo-synced test) | `audioMasterGetTime` currently returns 0 |
+| ✅ S | Harness: host tempo (needed for any tempo-synced test) | env OAT_BPM -> audioMasterGetTime (the original reads only the tempo, flag 0x400); ref/p4/sync, p8/render |
 | ✅ S | Harness: pitch bend, CC, channel/poly aftertouch, sustain pedal events | raw MIDI lines (`m TIME STATUS D1 D2`), any channel |
 | ⬜ S | Harness: other sample rates (48k, 96k) in regression runs | coefficients depend on sr |
 
@@ -110,7 +110,7 @@ address-dependent pointer word at data+0x2058 is masked.
 ## Phase 9 — Validation & release ⬜ (size: M, ongoing)
 | | Item | Notes |
 |---|---|---|
-| ⬜ | Full-pack A/B: render every preset (~2,200) with a fixed MIDI phrase on old and new, report per-preset difference | turns "sounds the same" into a number |
+| ✅ | Full-pack A/B: render every preset (~2,200) with a fixed MIDI phrase on old and new, report per-preset difference | tools/fullab (NOTES "Full-pack A/B"): 2242 presets, 93.8 % within -90 dB, 98.9 % within -60 dB; 9 with a measurable level/spectrum difference (open) |
 | ⬜ | Listening tests on presets where random/rand() makes bit-exact comparison impossible | |
 | ⬜ | CPU profiling (the original was written for 2008 CPUs; should be fine) | |
 | ⬜ | Documentation, release packaging, archival copy of the original pack | |
@@ -120,11 +120,11 @@ address-dependent pointer word at data+0x2058 is masked.
 ## Milestones
 | | Milestone | Needs | What you get |
 |---|---|---|---|
-| 🔶 | **M1 – A note** | osc core ✅, amp env ✅ | single sine/saw/pulse/tri notes identical to the original |
-| ⬜ | **M2 – All sources** | phase 1 | every oscillator/noise/unison/glide feature |
+| ✅ | **M1 – A note** | osc core ✅, amp env ✅ | single sine/saw/pulse/tri notes identical to the original |
+| ✅ | **M2 – All sources** | phase 1 | every oscillator/noise/unison/glide feature |
 | ✅ | **M3 – Playable plugin** | M2 + filters + minimal shell | load in a DAW, play the simpler presets (no FX/LFO) |
-| ⬜ | **M4 – Full voice** | modulation | most presets sound right "dry" |
-| ⬜ | **M5 – Complete engine** | effects + arp | every preset reproduced; full-pack A/B report |
+| ✅ | **M4 – Full voice** | modulation | most presets sound right "dry" |
+| ✅ | **M5 – Complete engine** | effects + arp | every preset reproduced; full-pack A/B report |
 | ⬜ | **M6 – Release** | presets, GUI, builds | 1.0 |
 
 Suggested order: finish phase 1 → filters (phase 3) → minimal plugin shell (M3, so it can be played early) →

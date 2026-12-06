@@ -51,7 +51,7 @@ int main(int argc, char** argv) {
     }
     if (f) fclose(f);
     std::stable_sort(midi.begin(), midi.end(), [](const Midi& x, const Midi& y) { return x.frame < y.frame; });
-    MidiState press; press.setSampleRate(44100); press.resetXY(patch);
+    MidiState press; press.setSampleRate(44100);
     size_t mi = 0;
     Rand rng(getenv("SEED") ? uint32_t(strtoul(getenv("SEED"), 0, 0)) : 1u);   // matches OAT_RAND + OAT_RANDSPLIT
     Rand mainRng(getenv("SEED") ? uint32_t(strtoul(getenv("SEED"), 0, 0)) : 1u);   // the DLL's main rand() stream (OAT_RAND)

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <vector>
 #include "../src/synth.h"
 using namespace oatmeal;
@@ -12,24 +13,39 @@ int main(int argc, char** argv) {
   const int sr = 44100;
   Synth s;
   const auto f = readFile(argv[1]);
+  // OAT_RAND (as oathost): emulate the original's pre-render rand() use. The harness's setProgram suspends the plugin
+  // (chorus reset: rand() draws 65..128 of the seed-1 stream; the constructor took 1..64) with the program live at that
+  // moment: for a bank the bank's program 0 (setChunk, then setProgram); for a program file Init (setProgram, then
+  // the chunk goes into the slot).
+  const bool harness = getenv("OAT_RAND") != nullptr;
+  const bool bank = f.size() >= 12 && (!memcmp(&f[8], "knab", 4) || (!memcmp(&f[0], "CcnK", 4) && !memcmp(&f[8], "FBCh", 4)));
+  Rand pre(1u); pre.skip(64);
+  if (harness) s.rand().seed(pre.state());
+  if (harness && !bank) s.setProgram(atoi(argv[2]));
   if (LoadResult r = s.loadChunk(f.data(), f.size()); r != LoadResult::Ok) { fprintf(stderr, "%s\n", toString(r)); return 1; }
-  s.setProgram(atoi(argv[2]));
+  if (!harness || bank) s.setProgram(atoi(argv[2]));
   for (int a = 6; a < argc; a++) {   // parameter overrides (normalised), like oathost render
     int ix; float v;
     if (sscanf(argv[a], "%d=%f", &ix, &v) == 2) s.setParameter(ix, v);
   }
+  if (const char* sd = getenv("OAT_RAND")) s.seedRand(uint32_t(strtoul(sd, nullptr, 0)));   // as oathost at render start
   struct E { long fr; int st, n, v; };
   std::vector<E> ev; double end = 0;
   if (FILE* e = fopen(argv[3], "r")) {
     double t, d; int n, v; char line[256];
     while (fgets(line, sizeof line, e)) {
-      if (sscanf(line, "%lf %d %d %lf", &t, &n, &v, &d) != 4) continue;   // comments
+      int st, d1, d2;   // raw MIDI line "m TIME STATUS DATA1 DATA2" (as oathost)
+      if (line[0] == 'm' && sscanf(line + 1, "%lf %i %i %i", &t, &st, &d1, &d2) == 4) {
+        ev.push_back({long(t * sr + .5), st, d1, d2}); if (t > end) end = t; continue;
+      }
+      if (line[0] == '#' || sscanf(line, "%lf %d %d %lf", &t, &n, &v, &d) != 4) continue;   // comments
 
       ev.push_back({long(t * sr + .5), 0x90, n, v}); ev.push_back({long((t + d) * sr + .5), 0x80, n, 0});
       if (t + d > end) end = t + d;
     }
     fclose(e);
   }
+  std::stable_sort(ev.begin(), ev.end(), [](const E& a, const E& b) { return a.fr < b.fr; });   // as oathost
   const long total = long((end + (argc > 5 ? atof(argv[5]) : 1.0)) * sr);
   std::vector<float> L(total), R(total);
   for (long pos = 0; pos < total; pos += 512) {
@@ -45,11 +61,22 @@ int main(int argc, char** argv) {
       if (!memcmp(&r[i], "data", 4)) { d = reinterpret_cast<const float*>(&r[i + 8]); nd = std::min<size_t>(len, r.size() - i - 8) / 4; break; }
       i += 8 + len;
     }
-    double md = 0; const size_t frames = std::min<size_t>(nd / 2, size_t(total));
-    for (size_t k = 0; k < frames; k++) md = std::max({md, double(std::fabs(L[k] - d[2 * k])), double(std::fabs(R[k] - d[2 * k + 1]))});
-    printf("%zu frames, max diff %.3g\n", frames, md);
+    double md = 0, pk = 0, se = 0, sr2 = 0; const size_t frames = std::min<size_t>(nd / 2, size_t(total));
+    for (size_t k = 0; k < frames; k++) {
+      const double a = L[k] - d[2 * k], b = R[k] - d[2 * k + 1];
+      md = std::max({md, std::fabs(a), std::fabs(b)});
+      pk = std::max({pk, std::fabs(double(d[2 * k])), std::fabs(double(d[2 * k + 1]))});
+      se += a * a + b * b; sr2 += double(d[2 * k]) * d[2 * k] + double(d[2 * k + 1]) * d[2 * k + 1];
+    }
+    // ref peak, and the error relative to the reference (dB; -inf = identical)
+    printf("%zu frames, max diff %.3g, ref peak %.4g, err/ref rms %.1f dB\n", frames, md, pk,
+           se > 0 && sr2 > 0 ? 10 * std::log10(se / sr2) : -999.0);
+    if (const char* w = getenv("OAT_KEEP"); w && se > 0 && sr2 > 0 && 10 * std::log10(se / sr2) > -90) {   // keep it when it differs audibly
+      argv[4] = const_cast<char*>(w); goto write;
+    }
     return frames > 0 && md < 1e-6 ? 0 : 1;
   }
+write:
   FILE* o = fopen(argv[4], "wb");
   const uint32_t data = uint32_t(total * 8);
   auto w32 = [&](uint32_t v) { fwrite(&v, 4, 1, o); }; auto w16 = [&](uint16_t v) { fwrite(&v, 2, 1, o); };

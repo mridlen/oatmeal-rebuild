@@ -676,3 +676,31 @@ indices at or after the position; removal decrements them (also when the removed
 - Gotcha: macOS `tr` aborts on non-UTF-8 bytes (patch names) -> test wrappers use tr only for Wine (LC_ALL=C).
 - Package: CI artifact Oatmeal-macos.zip (Oatmeal.vst3 + Oatmeal.clap bundles, ad-hoc signed, README with the
   quarantine command; not notarized — that needs a paid Apple Developer ID).
+
+## Full-pack A/B (tools/fullab)
+- Every program of oatmealprs.dat + the 35 banks + 2 .omp of the pack (2242) rendered with phrase.evt (single notes at
+  3 velocities, a low note, a held chord with mod wheel 0->127->0 and pitch bend, a high note, overlapping notes, 2 s
+  tail) by the DLL (oat.sh render, OAT_BPM=120, OAT_RAND=1) and by oatrender (OAT_RAND=1), compared sample by sample.
+  `run.sh OUTDIR [JOBS]` (8 in parallel, ~8 min) -> results.tsv; `summary.py results.tsv [-v]`; `cluster.py` lists the
+  parameter values that separate differing from matching presets; `diffinfo.py REF NEW` level envelope / 1/3-octave
+  spectrum; renders differing by more than -90 dB are kept (oatrender OAT_KEEP).
+- Unseeded, nearly every preset differs (the rand() stream state); seeded both use the harness's stream. oatrender in
+  OAT_RAND mode emulates the harness's pre-render calls: the stream is at draw 65 when the harness's setProgram runs
+  (draws 1..64 went to the suspend inside setChunk), bank files load before setProgram, program files after it.
+- Found and fixed (all regression suites still pass):
+  1. setProgram (10047840) suspends first (10047b80) with the outgoing program live, also for the same program:
+     notes off, effects reset (chorus random walk drawn with the OLD program's delay range, 64 draws), pressure / bend
+     / pedal / CC sources / XY variation cleared, smoothed X/Y jump to the old program's X/Y and glide to the new
+     ones. Loading a chunk no longer resets X/Y (it was set to 0). The plugin only calls setProgram for a changed
+     Program value (hosts repeat automation; a suspend stops notes).
+  2. The suspend's chorus reset (10002810) does not store the chorus speed (only 100027e0 does): with an unchanged
+     speed the increments are not re-rolled at the next block.
+  3. A NEW voice always resets its two LFOs (1006401d jumps to the reset at 10064093); LFO retrigger (0x2278) only
+     decides for a re-struck voice. Audible in normal use: with retrigger off the rebuild's LFOs never restarted.
+- Result (2242): bit-exact 204, <= -120 dB 1387, -120..-90 dB 512, -90..-60 dB 114, > -60 dB 23, silent 2
+  (error energy relative to the reference over the whole render). Of the 137 above -90 dB only 9 differ in level
+  envelope (mean > 0.1 dB) or 1/3-octave spectrum (> 0.5 dB): Third_Raieck 49, core_oatmeal_01_32 22, Four_Coverta_Meet
+  14 / 8 / 63 / 53, Echopark 22, Ann (24 more) 4, ReverseEngineer_02 23. The rest are small sample offsets with an
+  identical spectrum (largest group: X/Y driven by a MIDI CC; residual ~1e-4 from the CC's step onward).
+- Open: core_oatmeal_01_32:22 — starts as a 7e-9 difference near the first note-off and grows; noise amp 0 -> -59 dB
+  (noise path, high noise-filter resonance). The other 8 not yet looked at.

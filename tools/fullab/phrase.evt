@@ -1,0 +1,15 @@
+# Full-pack A/B phrase (seconds): single notes at three velocities, a low note, a held chord with mod wheel and
+# pitch bend, a high note, overlapping (legato / glide) notes; then a 2 s tail.
+0.0 60 100 0.4
+0.5 64 64 0.4
+1.0 43 127 0.8
+2.0 60 90 1.5
+2.0 64 90 1.5
+2.0 67 90 1.5
+m 2.2 0xb0 1 127
+m 3.0 0xe0 0 96
+m 3.3 0xe0 0 64
+m 3.5 0xb0 1 0
+4.0 84 80 0.5
+4.6 60 100 0.6
+5.0 67 100 0.6

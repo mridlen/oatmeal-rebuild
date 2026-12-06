@@ -354,7 +354,8 @@ void applyEvent(Plugin* pl, const clap_event_header_t* h) {
       const auto* e = reinterpret_cast<const clap_event_param_value_t*>(h);
       if (e->param_id == kParamProgram) {
         const int before = s.program();
-        s.setProgram(int(e->value + 0.5));
+        // a program change suspends (notes off) like the original: only on a new value, as hosts repeat automation
+        if (int(e->value + 0.5) != before) s.setProgram(int(e->value + 0.5));
         pl->pendingProgram = -1;
         if (s.program() != before) { pl->rescan = true; pl->host->request_callback(pl->host); }
       } else if (e->param_id <= uint32_t(kNumParams)) {

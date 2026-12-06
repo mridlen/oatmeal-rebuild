@@ -28,13 +28,16 @@ class Synth {
   // MIDI event at frame `offset` of the next process() call (offsets ascending)
   void midi(int offset, uint8_t status, uint8_t d1, uint8_t d2);
   void process(float* outL, float* outR, int n);
+  void seedRand(uint32_t s) { rand_.seed(s); }   // tests: reset the rand() stream like the harness hook (OAT_RAND)
+  Rand& rand() { return rand_; }                  // tests
   void allNotesOff();
 
   // programs
   Bank& bank() { return bank_; }
   int program() const { return prog_; }
   int generation() const { return generation_; }   // bumps whenever the live program is (re)loaded
-  void setProgram(int i);                    // 0..63: makes bank[i] the live program
+  void setProgram(int i);                    // 0..63: suspend(), then bank[i] becomes the live program
+  void suspend();                            // as the original's suspend (10047b80): notes off, effects/controllers reset
   void resetProgram();                       // current slot back to the Init program (GUI "reset")
   // write n floats of program data at off (user waves 0x10/0x810, LFO shapes 0x1018/0x1818, curves 0x256c/0x266c)
   // into the current program and the live copy; user waves rebuild their oscillator tables

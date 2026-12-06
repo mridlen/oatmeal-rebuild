@@ -63,9 +63,20 @@ class MidiState {
     if (std::fabs((long double)x_ - patch.f(0x23a0)) < (long double)0.001f) x_ = patch.f(0x23a0);
     if (std::fabs((long double)y_ - patch.f(0x23a4)) < (long double)0.001f) y_ = patch.f(0x23a4);
   }
-  // program load / plugin construction (10047beb): smoothed XY = the program's values
-  // plugin creation: the smoothed X / Y (+0x229370 / +0x22936c... ) start at 0 and glide to the program values
-  void resetXY(const Patch& patch) { (void)patch; x_ = 0.f; y_ = 0.f; }
+  // suspend (10047b80; also the first step of every setProgram, with the outgoing program live): pressure, bend,
+  // pedal, controllers and the XY variation are cleared and the smoothed X / Y (+0x229370 / +0x229374) jump to the live
+  // program's X / Y, from where they glide to the next program's. At plugin creation they are 0; loading a chunk
+  // leaves them alone.
+  void suspend(const Patch& live) {
+    raw_ = smooth_ = bendRaw_ = bend_ = 0.f;
+    pedal_ = false;
+    xOut_ = yOut_ = varX_ = varY_ = 0.f;
+    for (int i = 0; i < 4; i++) px_[i] = py_[i] = 0.f;
+    for (auto& c : ccRaw_) c = 0.f;
+    for (auto& c : cc_) c = 0.f;
+    x_ = live.f(0x23a0); y_ = live.f(0x23a4);
+    spPh_ = 1.f;
+  }
   // Per voice chunk of n samples (10068580 / 10068f0e), before the voices render. Smoothing coefficient
   // 1 - p^n (1 - p^64 for full chunks). XY variation (radius 0x23f0, rate 0x23f4 Hz): a Catmull-Rom spline through
   // random points (r = sqrt(rand 2^-15) * radius, angle = rand * pi * 2^-14), a new point (2 rand draws) each time

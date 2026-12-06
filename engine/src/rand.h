@@ -11,6 +11,7 @@ class Rand {
   explicit Rand(uint32_t seed = 1) : s_(seed) {}
   void seed(uint32_t s) { s_ = s; }
   int next() { s_ = s_ * 214013u + 2531011u; return int((s_ >> 16) & 0x7fff); }
+  uint32_t state() const { return s_; }
   void skip(int n) { while (n-- > 0) next(); }
  private:
   uint32_t s_;
