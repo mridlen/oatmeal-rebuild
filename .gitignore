@@ -1,0 +1,16 @@
+# builds / outputs
+build/
+build-*/
+**/build/
+**/build-*/
+engine/dist/
+__pycache__/
+*.pyc
+# local-only: SDK checkouts (CI clones them at pinned tags), Ghidra project + exports, Python venv, Wine prefix
+third_party/
+project/
+out/
+venv/
+wineprefix/
+ref/banks/
+/10048260

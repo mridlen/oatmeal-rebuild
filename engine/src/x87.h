@@ -1,0 +1,39 @@
+// Oatmeal rebuild — x87 instructions the original uses directly (fsin/fcos on 80-bit values).
+#pragma once
+#include <cmath>
+
+namespace oatmeal {
+
+#if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__)) && !defined(OAT_NO_X87)
+inline long double x87sin(long double x) { long double r; __asm__("fsin" : "=t"(r) : "0"(x)); return r; }
+inline long double x87cos(long double x) { long double r; __asm__("fcos" : "=t"(r) : "0"(x)); return r; }
+// fldln2; fld x; fyl2x -> ln2 * log2(x)
+inline long double x87ln(long double x) {
+  long double r; __asm__("fldln2\n\tfxch\n\tfyl2x" : "=t"(r) : "0"(x)); return r;
+}
+#else
+inline long double x87ln(long double x) { return logl(x); }
+inline long double x87sin(long double x) { return sinl(x); }
+inline long double x87cos(long double x) { return cosl(x); }
+#endif
+
+// The DSP relies on x87 extended precision (64-bit mantissa) for long double, as the original ran. Linux starts every
+// thread like that; a Windows host thread may use 53-bit precision (MSVC's default), which would change the results.
+// Every plugin entry point that runs synth code holds one of these: precision control = extended, restored on exit.
+struct X87Extended {
+#if defined(__GNUC__) && (defined(__x86_64__) || defined(__i386__)) && !defined(OAT_NO_X87)
+  unsigned short saved;
+  X87Extended() {
+    __asm__ volatile("fnstcw %0" : "=m"(saved));
+    const unsigned short cw = saved | 0x0300;
+    if (cw != saved) __asm__ volatile("fldcw %0" : : "m"(cw));
+  }
+  ~X87Extended() { __asm__ volatile("fldcw %0" : : "m"(saved)); }
+#else
+  X87Extended() = default;   // no x87 (arm64): nothing to do
+#endif
+  X87Extended(const X87Extended&) = delete;
+  X87Extended& operator=(const X87Extended&) = delete;
+};
+
+}  // namespace oatmeal

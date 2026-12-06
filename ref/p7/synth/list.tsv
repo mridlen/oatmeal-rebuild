@@ -1,0 +1,15 @@
+p31	/home/mridlen/re/oatmeal/ref/p7/synth/p31.omp
+p32	/home/mridlen/re/oatmeal/ref/p7/synth/p32.omp
+p33	/home/mridlen/re/oatmeal/ref/p7/synth/p33.omp
+p34	/home/mridlen/re/oatmeal/ref/p7/synth/p34.omp
+p35	/home/mridlen/re/oatmeal/ref/p7/synth/p35.omp
+p36	/home/mridlen/re/oatmeal/ref/p7/synth/p36.omp
+p37	/home/mridlen/re/oatmeal/ref/p7/synth/p37.omp
+b33	/home/mridlen/re/oatmeal/ref/p7/synth/b33.omb
+b31	/home/mridlen/re/oatmeal/ref/p7/synth/b31.omb
+b35short	/home/mridlen/re/oatmeal/ref/p7/synth/b35short.omb
+p38short	/home/mridlen/re/oatmeal/ref/p7/synth/p38short.omp
+b38short	/home/mridlen/re/oatmeal/ref/p7/synth/b38short.omb
+stale31	/home/mridlen/re/oatmeal/ref/p7/synth/fill.omp	/home/mridlen/re/oatmeal/ref/p7/synth/p31.omp
+stale35	/home/mridlen/re/oatmeal/ref/p7/synth/fill.omp	/home/mridlen/re/oatmeal/ref/p7/synth/p35.omp
+stale37	/home/mridlen/re/oatmeal/ref/p7/synth/fill.omp	/home/mridlen/re/oatmeal/ref/p7/synth/p37.omp

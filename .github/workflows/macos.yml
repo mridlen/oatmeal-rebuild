@@ -1,0 +1,41 @@
+# macOS build + tests: universal plugin (arm64 + x86_64) on an Apple Silicon runner; every DLL comparison suite runs
+# natively (arm64) and again on the Intel slice under Rosetta; Steinberg's VST3 validator; Cocoa GUI test.
+name: macos
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  macos:
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Third-party SDKs (pinned)
+        run: |
+          mkdir -p third_party && cd third_party
+          git clone -q --depth 1 --branch 1.2.11 https://github.com/free-audio/clap.git
+          git clone -q --depth 1 --branch v0.18.0 https://github.com/free-audio/clap-wrapper.git
+          git clone -q --depth 1 --branch v3.8.0_build_66 --recursive --shallow-submodules https://github.com/steinbergmedia/vst3sdk.git
+      - name: Build (universal) and package
+        run: ./engine/build_plugin.sh mac
+      - name: Build the VST3 validator
+        run: |
+          cmake -S tools/vst3validator -B tools/vst3validator/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build tools/vst3validator/build -j 4 --target validator
+      - name: Tests (arm64)
+        run: OAT_NOBUILD=1 OAT_SHOTS=$PWD/shots/arm64 ./engine/run_tests.sh 2>&1 | tee tests-arm64.txt; exit ${PIPESTATUS[0]}
+      - name: Tests (x86_64 under Rosetta)
+        if: always()
+        run: OAT_NOBUILD=1 OAT_RUN="arch -x86_64" OAT_SHOTS=$PWD/shots/x86_64 ./engine/run_tests.sh 2>&1 | tee tests-x86_64.txt; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Oatmeal-macos
+          path: engine/dist/Oatmeal-macos.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: |
+            tests-*.txt
+            shots/

@@ -1,0 +1,344 @@
+#program	cranky violin
+index	name	value	display	label
+0	1 Waveform	0.800000012	 User	
+1	1 Amp	0.666666683	 0.00 dB	
+2	1 Afterpitch	0.5	 0.00 semitones	
+3	1 Pulsewidth	0.5	 50.00 %	
+4	1 PWM rate	0	 0.000 Hz	
+5	1 PWM depth	0.5	 0.00 %	
+6	2 Waveform	0.800000012	 User	
+7	2 Amp	0.640605105	 -2.35 dB	
+8	2 Afterpitch	0.5	 0.00 semitones	
+9	2 Pulsewidth	0.5	 50.00 %	
+10	2 PWM rate	0	 0.000 Hz	
+11	2 PWM depth	0.5	 0.00 %	
+12	Transpose	0.427073516	 -7.00 st (/1.4984)	
+13	Detune	0.5	 0.000 Hz	
+14	Osc aftertouch	0.5	 0.00 dB	
+15	N amp	0	 -inf dB	
+16	N aftertouch	0.5	 0.00 dB	
+17	N resonance	0	 no filtering	
+18	N transpose	0.5	 0.00 st (*1.0000)	
+19	LFO 1 unit	0.0588235296	 10 ms	
+20	LFO 1 shape	0	 Sine	
+21	LFO 1 speed	0.38300655	 20.000 units	
+22	LFO 1 quantize	0	 free speed	
+23	LFO 1 mode	1	 global, free	
+24	LFO 1 cut 1	0.5	 0.0000 octaves	
+25	LFO 1 cut 2	0.5	 0.0000 octaves	
+26	LFO 1 res	0	 0.00 %	
+27	LFO 1 pitch	0	 0.000 st	
+28	LFO 1 pan	0	 0.00 %	
+29	LFO 1 2	0	 0.00 %	
+30	LFO 1 unit	0.0588235296	 10 ms	
+31	LFO 2 shape	0	 Sine	
+32	LFO 2 speed	0.396078447	 25.000 units	
+33	LFO 2 quantize	0	 free speed	
+34	LFO 2 mode	1	 global, free	
+35	LFO 2 cut 1	0.5	 0.0000 octaves	
+36	LFO 2 cut 2	0.5	 0.0000 octaves	
+37	LFO 2 res	0	 0.00 %	
+38	LFO 2 pitch	0	 0.000 st	
+39	LFO 2 pan	0	 0.00 %	
+40	LFO 2 1	0	 0.00 %	
+41	Filter	0.0666666701	 1P lowpass	
+42	Filter 2	0	 off (filter 1 and doub	
+43	Cutoff	0.437349796	 938.52 Hz (*2.1330)	
+44	Resonance	0.08715	 8.72 %	
+45	F attack	0.0219091212	 5.00 ms	
+46	F hold	0	 0.00 ms	
+47	F decay 1	0.0387395199	 skip (breakpoint is 0 	
+48	F breakpoint	1	 skip decay 1	
+49	F decay 2	0.222541599	 1000.00 ms	
+50	F sustain	0.899656665	 50.00 %	
+51	F release	0.0447325445	 50.00 ms	
+52	F keytrack	0.5	 0.0000	
+53	F double	0	 off	
+54	F mix	0.5	 50.00 %	
+55	F split	0.291666657	 7.00 st	
+56	F envspeed	0.375	 /2.000	
+57	F envmod	0.5	 0.000 octaves	
+58	F env velo sens	0.5	 0.00 %	
+59	F aftertouch	0.5	 0.00 semitones	
+60	Attack	0.346571997	 1201.30 ms	
+61	Hold	0	 0.00 ms	
+62	Decay 1	0.16167142	 532.49 ms	
+63	Breakpoint	0.876340091	 -7.42 dB (42.56 %)	
+64	Decay 2	0.257736175	 1337.89 ms	
+65	Sustain	0.880189095	 -7.19 dB (43.71 %)	
+66	Release	0.325915889	 2133.36 ms	
+67	Chorus	0	 off	
+68	Chorus	0	 mono	
+69	C voices	0.20000001	 4 voices	
+70	C speed	0.0689288608	 0.0200 Hz	
+71	C delay	0.0390390375	 4.00 ms	
+72	C depth	0.0790790761	 8.00 ms	
+73	C feedback	0.5	 0.00 %	
+74	C mix	0.800000012	 80.00 % wet	
+75	Delay	0	 off	
+76	D unit	0.357142873	 16ths	
+77	D quantize	0	 free length	
+78	D reverse	0	 normal	
+79	D reverse	0	 normal	
+80	D length L	0.0202020202	 3.000 units	
+81	D length R	0.0202020202	 3.000 units	
+82	D feedbk L	0.674999997	 70.0 % (-3.10 dB)	
+83	D feedbk R	0.674999997	 70.0 % (-3.10 dB)	
+84	D input pan	0.5	 0.0 % left	
+85	D rotation	0.5	 0.000 Pi	
+86	D lowpass	0.699999988	 70.0 %	
+87	D highpass	0	 0.0 %	
+88	D dry out	0.666666683	 0.00 dB	
+89	D wet out	0.645131125	 -1.94 dB	
+90	Reverb	1	 on	
+91	R size	0.547517015	 49.4	
+92	R length	0.135027054	 0.65 sec	
+93	R dullness	0.799317718	 79.9 %	
+94	R brightness	0.218619525	 21.9 %	
+95	R dry out	0	 -inf dB	
+96	R wet out	0.666666683	 0.00 dB	
+97	R 1	0.343742816	 -0.313 Pi	
+98	R 2	0.124227136	 -0.752 Pi	
+99	R 3	0.615895225	 0.232 Pi	
+100	R rotation	0.876063679	 0.752 Pi	
+101	R predelay	0.5	 0.0 ms	
+102	R early mix	0.58011806	 58.0 %	
+103	Voice mode	0.5		
+104	Max polyphony	0.225806445	 8	
+105	Glide	0	 0.00 ms	
+106	Glide mode	0.166666672	 P * octaves	
+107	Output gain	0.444444457	 -20.00 dB	
+108	Velocity sensitivity	0.824999988	 65.0 %	
+109	Aftertouch mode	1	 polyphonic	
+110	Frequency pan	0.5	 0.00 %/octave	
+111	Frequency env	0.5	 0.00 %/octave	
+112	Random pan	0.0701424554	 7.01 %	
+113	Random amp	0.223606799	 1.00 dB	
+114	Random freq	0.0288675138	 1.00 cents	
+115	Osc phase	0	 0.00 %	
+116	Osc phase rand	0	 0.00 %	
+117	Osc retrigger	0	 off	
+118	PWM phase	0	 0.00 %	
+119	PWM phase rand	1	 100.00 %	
+120	PWM retrigger	0	 off	
+121	LFO phase	0	 0.00 %	
+122	LFO phase rand	0	 0.00 %	
+123	LFO retrigger	1	 on	
+124		0	 1	
+125		0.0144337569	 1.00 cents	
+126		0.25	 25.00 %	
+127		0	 0.00 %	
+128		0	 0.00 %	
+129	Arp mode	0	 off	
+130	Arp unit	0.470588237	 16ths	
+131	Arp quantize	1	 on	
+132	Arp step	0.25	 1 units	
+133	Arp step 1	0.0666666701	 up	
+134	Arp step 2	0	 off	
+135	Arp step 3	0	 off	
+136	Arp step 4	0.0666666701	 up	
+137	Arp step 5	0	 off	
+138	Arp step 6	0	 off	
+139	Arp step 7	0.0666666701	 up	
+140	Arp step 8	0	 off	
+141	Arp step 9	0	 off	
+142	Arp step 10	0	 off	
+143	Arp step 11	0	 off	
+144	Arp step 12	0	 off	
+145	Arp step 13	0	 off	
+146	Arp step 14	0	 off	
+147	Arp step 15	0	 off	
+148	Arp step 16	0	 off	
+149	Arp pattern length	0.466666691	 8 steps	
+150	Arp note 1 on	0	 off	
+151	Arp note 2 on	0	 off	
+152	Arp note 3 on	0	 off	
+153	Arp note 4 on	0	 off	
+154	Arp note 5 on	0	 off	
+155	Arp note 6 on	0	 off	
+156	Arp note 7 on	0	 off	
+157	Arp note 1 shift	0.5	 0.000 st (*1.0000)	
+158	Arp note 2 shift	0.5	 0.000 st (*1.0000)	
+159	Arp note 3 shift	0.5	 0.000 st (*1.0000)	
+160	Arp note 4 shift	0.5	 0.000 st (*1.0000)	
+161	Arp note 5 shift	0.5	 0.000 st (*1.0000)	
+162	Arp note 6 shift	0.5	 0.000 st (*1.0000)	
+163	Arp note 7 shift	0.5	 0.000 st (*1.0000)	
+164	P env on	0	 off	
+165	P start	0.374999996	 -12.00 st	
+166	P attack	0.0444976355	 20.00 ms	
+167	P peak	0.625000004	 12.00 st	
+168	P decay	0.0670988168	 100.00 ms	
+169	P sustain	0.5	 0.00 st	
+170	P release	0.5	 0.00 st/sec	
+171	P env velo sens	0.5	 0.00 %	
+172	Dist type	0	 off	
+173	Dist mode	0	 global	
+174	Dist limit	0.5	 0.00 dB	
+175	Dist pregain	0.5	 0.00 dB	
+176	Dist postgain	0.5	 0.00 dB	
+177	Dist oversample	0	 off	
+178	Tune main	0.5	 440.00 Hz	
+179	Octave	0.25	 2.000000 (x2 = 12.0000	
+180	Cut reference	0.5	 0.00 st (440.00 Hz)	
+181	Pan reference	0.312499994	 -9.00 st (261.63 Hz)	
+182	Tune C	0.5	 0.00 cents (*1.0000)	
+183	Tune C#/Db	0.5	 0.00 cents (*1.0595)	
+184	Tune D	0.5	 0.00 cents (*1.1225)	
+185	Tune D#/Eb	0.5	 0.00 cents (*1.1892)	
+186	Tune E	0.5	 0.00 cents (*1.2599)	
+187	Tune F	0.5	 0.00 cents (*1.3348)	
+188	Tune F#/Gb	0.5	 0.00 cents (*1.4142)	
+189	Tune G	0.5	 0.00 cents (*1.4983)	
+190	Tune G#/Ab	0.5	 0.00 cents (*1.5874)	
+191	Tune A	0.5	 0.00 cents (*1.6818)	
+192	Tune A#/Bb	0.5	 0.00 cents (*1.7818)	
+193	Tune B	0.5	 0.00 cents (*1.8877)	
+194	Bend range	0.707106792	 12.00 st	
+195	Global transpose	0.5	 0 st	
+196	X	0.5	 0.0000	
+197	Y	0.5	 0.0000	
+198	X depth 1	0.141891778	 -71.62 %	
+199	X depth 2	0.5	 0.00 %	
+200	X depth 3	0.5	 0.00 %	
+201	X depth 4	0.5	 0.00 %	
+202	X target 1	0.181818187	 pan	
+203	X target 2	0	 none	
+204	X target 3	0	 none	
+205	X target 4	0	 none	
+206	X CC	0	 ---	
+207	Y depth 1	0.5	 0.00 %	
+208	Y depth 2	0.5	 0.00 %	
+209	Y depth 3	0.5	 0.00 %	
+210	Y depth 4	0.5	 0.00 %	
+211	Y target 1	0	 none	
+212	Y target 2	0	 none	
+213	Y target 3	0	 none	
+214	Y target 4	0	 none	
+215	Y CC	0	 ---	
+216	XY var radius	0	 0.0000	
+217	XY var rate	0	 0.0000 Hz	
+218	EQ 1 freq	0.36664353	 1000.00 Hz	
+219	EQ 2 freq	0.36664353	 1000.00 Hz	
+220	EQ 3 freq	0.36664353	 1000.00 Hz	
+221	EQ 4 freq	0.36664353	 1000.00 Hz	
+222	EQ 5 freq	0.36664353	 1000.00 Hz	
+223	EQ 1 amp	0.5	 0.00 dB	
+224	EQ 2 amp	0.5	 0.00 dB	
+225	EQ 3 amp	0.5	 0.00 dB	
+226	EQ 4 amp	0.5	 0.00 dB	
+227	EQ 5 amp	0.5	 0.00 dB	
+228	EQ 1 slope	0.5	 1.000	
+229	EQ 2 slope	0.5	 1.000	
+230	EQ 3 slope	0.5	 1.000	
+231	EQ 4 slope	0.5	 1.000	
+232	EQ 5 slope	0.5	 1.000	
+233	EQ 1 type	0	 off	
+234	EQ 2 type	0	 off	
+235	EQ 3 type	0	 off	
+236	EQ 4 type	0	 off	
+237	EQ 5 type	0	 off	
+238	M1 attack	0.339885158	 1155.40 ms	
+239	M1 hold	0	 0.00 ms	
+240	M1 decay 1	0.325090901	 2122.63 ms	
+241	M1 breakpoint	0.874393071	 41.99 %	
+242	M1 decay 2	0.0371837342	 37.64 ms	
+243	M1 sustain	1	 100.00 %	
+244	M1 release	0.0581216231	 77.53 ms	
+245	M1 velo sens	0.832143605	 66.43 %	
+246	M1 depth 1	1	 100.00 %	
+247	M1 depth 2	0.5	 0.00 %	
+248	M1 depth 3	0.5	 0.00 %	
+249	M1 depth 4	0.5	 0.00 %	
+250	M1 target 1	0.13333334	 1 amp	
+251	M1 target 2	0	 none	
+252	M1 target 3	0	 none	
+253	M1 target 4	0	 none	
+254	M2 attack	0.0219091212	 5.00 ms	
+255	M2 hold	0	 0.00 ms	
+256	M2 decay 1	0.0387395199	 skip (breakpoint is 0 	
+257	M2 breakpoint	1	 skip decay 1	
+258	M2 decay 2	0.222541599	 1000.00 ms	
+259	M2 sustain	0.899656665	 50.00 %	
+260	M2 release	0.0447325445	 50.00 ms	
+261	M2 velo sens	0.5	 0.00 %	
+262	M2 depth 1	0.5	 0.00 %	
+263	M2 depth 2	0.5	 0.00 %	
+264	M2 depth 3	0.5	 0.00 %	
+265	M2 depth 4	0.5	 0.00 %	
+266	M2 target 1	0	 none	
+267	M2 target 2	0	 none	
+268	M2 target 3	0	 none	
+269	M2 target 4	0	 none	
+270	MIDI channel 1	1	 receive	
+271	MIDI channel 2	1	 receive	
+272	MIDI channel 3	1	 receive	
+273	MIDI channel 4	1	 receive	
+274	MIDI channel 5	1	 receive	
+275	MIDI channel 6	1	 receive	
+276	MIDI channel 7	1	 receive	
+277	MIDI channel 8	1	 receive	
+278	MIDI channel 9	1	 receive	
+279	MIDI channel 10	1	 receive	
+280	MIDI channel 11	1	 receive	
+281	MIDI channel 12	1	 receive	
+282	MIDI channel 13	1	 receive	
+283	MIDI channel 14	1	 receive	
+284	MIDI channel 15	1	 receive	
+285	MIDI channel 16	1	 receive	
+286	Sustain pedal	1	 use	
+287	CC 1	0	 ---	
+288	CC 1 depth 1	0.5	 0.00 %	
+289	CC 1 depth 2	0.5	 0.00 %	
+290	CC 1 depth 3	0.5	 0.00 %	
+291	CC 1 depth 4	0.5	 0.00 %	
+292	CC 1 target 1	0	 none	
+293	CC 1 target 2	0	 none	
+294	CC 1 target 3	0	 none	
+295	CC 1 target 4	0	 none	
+296	CC 2	0	 ---	
+297	CC 2 depth 1	0.5	 0.00 %	
+298	CC 2 depth 2	0.5	 0.00 %	
+299	CC 2 depth 3	0.5	 0.00 %	
+300	CC 2 depth 4	0.5	 0.00 %	
+301	CC 2 target 1	0	 none	
+302	CC 2 target 2	0	 none	
+303	CC 2 target 3	0	 none	
+304	CC 2 target 4	0	 none	
+305	CC 3	0	 ---	
+306	CC 3 depth 1	0.5	 0.00 %	
+307	CC 3 depth 2	0.5	 0.00 %	
+308	CC 3 depth 3	0.5	 0.00 %	
+309	CC 3 depth 4	0.5	 0.00 %	
+310	CC 3 target 1	0	 none	
+311	CC 3 target 2	0	 none	
+312	CC 3 target 3	0	 none	
+313	CC 3 target 4	0	 none	
+314	CC 4	0	 ---	
+315	CC 4 depth 1	0.5	 0.00 %	
+316	CC 4 depth 2	0.5	 0.00 %	
+317	CC 4 depth 3	0.5	 0.00 %	
+318	CC 4 depth 4	0.5	 0.00 %	
+319	CC 4 target 1	0	 none	
+320	CC 4 target 2	0	 none	
+321	CC 4 target 3	0	 none	
+322	CC 4 target 4	0	 none	
+323	CC 5	0	 ---	
+324	CC 5 depth 1	0.5	 0.00 %	
+325	CC 5 depth 2	0.5	 0.00 %	
+326	CC 5 depth 3	0.5	 0.00 %	
+327	CC 5 depth 4	0.5	 0.00 %	
+328	CC 5 target 1	0	 none	
+329	CC 5 target 2	0	 none	
+330	CC 5 target 3	0	 none	
+331	CC 5 target 4	0	 none	
+332	CC 6	0	 ---	
+333	CC 6 depth 1	0.5	 0.00 %	
+334	CC 6 depth 2	0.5	 0.00 %	
+335	CC 6 depth 3	0.5	 0.00 %	
+336	CC 6 depth 4	0.5	 0.00 %	
+337	CC 6 target 1	0	 none	
+338	CC 6 target 2	0	 none	
+339	CC 6 target 3	0	 none	
+340	CC 6 target 4	0	 none	
+341	Osc mix	0	 normal	

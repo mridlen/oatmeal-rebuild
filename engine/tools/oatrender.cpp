@@ -1,0 +1,61 @@
+// oatrender FILE PROGRAM EVENTS OUT.wav [SECONDS_TAIL] — offline render with the plugin's Synth (host blocks of 512)
+// EVENTS: "start_sec note vel dur_sec" lines, as oathost's render
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <vector>
+#include "../src/synth.h"
+using namespace oatmeal;
+int main(int argc, char** argv) {
+  if (argc < 5) { fprintf(stderr, "usage: oatrender FILE PROGRAM EVENTS OUT.wav [TAIL [idx=value ...]]\n"); return 2; }
+  const int sr = 44100;
+  Synth s;
+  const auto f = readFile(argv[1]);
+  if (LoadResult r = s.loadChunk(f.data(), f.size()); r != LoadResult::Ok) { fprintf(stderr, "%s\n", toString(r)); return 1; }
+  s.setProgram(atoi(argv[2]));
+  for (int a = 6; a < argc; a++) {   // parameter overrides (normalised), like oathost render
+    int ix; float v;
+    if (sscanf(argv[a], "%d=%f", &ix, &v) == 2) s.setParameter(ix, v);
+  }
+  struct E { long fr; int st, n, v; };
+  std::vector<E> ev; double end = 0;
+  if (FILE* e = fopen(argv[3], "r")) {
+    double t, d; int n, v; char line[256];
+    while (fgets(line, sizeof line, e)) {
+      if (sscanf(line, "%lf %d %d %lf", &t, &n, &v, &d) != 4) continue;   // comments
+
+      ev.push_back({long(t * sr + .5), 0x90, n, v}); ev.push_back({long((t + d) * sr + .5), 0x80, n, 0});
+      if (t + d > end) end = t + d;
+    }
+    fclose(e);
+  }
+  const long total = long((end + (argc > 5 ? atof(argv[5]) : 1.0)) * sr);
+  std::vector<float> L(total), R(total);
+  for (long pos = 0; pos < total; pos += 512) {
+    const int n = int(std::min<long>(512, total - pos));
+    for (auto& x : ev) if (x.fr >= pos && x.fr < pos + n) s.midi(int(x.fr - pos), uint8_t(x.st), uint8_t(x.n), uint8_t(x.v));
+    s.process(&L[pos], &R[pos], n);
+  }
+  if (const char* ref = getenv("OAT_REF")) {   // compare with a reference render (float WAV, e.g. from oathost)
+    const auto r = readFile(ref);
+    size_t i = 12; const float* d = nullptr; size_t nd = 0;
+    while (i + 8 <= r.size()) {
+      uint32_t len; memcpy(&len, &r[i + 4], 4);
+      if (!memcmp(&r[i], "data", 4)) { d = reinterpret_cast<const float*>(&r[i + 8]); nd = std::min<size_t>(len, r.size() - i - 8) / 4; break; }
+      i += 8 + len;
+    }
+    double md = 0; const size_t frames = std::min<size_t>(nd / 2, size_t(total));
+    for (size_t k = 0; k < frames; k++) md = std::max({md, double(std::fabs(L[k] - d[2 * k])), double(std::fabs(R[k] - d[2 * k + 1]))});
+    printf("%zu frames, max diff %.3g\n", frames, md);
+    return frames > 0 && md < 1e-6 ? 0 : 1;
+  }
+  FILE* o = fopen(argv[4], "wb");
+  const uint32_t data = uint32_t(total * 8);
+  auto w32 = [&](uint32_t v) { fwrite(&v, 4, 1, o); }; auto w16 = [&](uint16_t v) { fwrite(&v, 2, 1, o); };
+  fwrite("RIFF", 1, 4, o); w32(36 + data); fwrite("WAVEfmt ", 1, 8, o); w32(16); w16(3); w16(2); w32(sr); w32(sr * 8); w16(8); w16(32);
+  fwrite("data", 1, 4, o); w32(data);
+  for (long i = 0; i < total; i++) { fwrite(&L[i], 4, 1, o); fwrite(&R[i], 4, 1, o); }
+  fclose(o);
+  return 0;
+}

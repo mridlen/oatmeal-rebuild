@@ -1,0 +1,44 @@
+
+	Lumina skin by Limeflavour 
+	For Oatmeal r38-1 Vsti.
+
+	Very important that you use the 38-1 version since the 
+	unison section don't exist in earlier versions.
+
+
+
+	fixed issues:
+
+	[ r5 ]
+  	-changed the functions of all the envelopefaders.
+	 -rightclick = reset value to init.
+	 -ctrl= finetune.
+	 -ctrl+shift = extra-fine finetune.
+
+	[ r4 ]
+	-tune/pitch knobs behaviour changed. ( Thanks Yeager )
+
+	[ r3 ]
+	-added letters "NL" to the nonlinear filter types.
+	-nonlinear filters were mixed up, 4P was 2P, now fixed.
+	-spelling error in the reverb section, lenght changed to length. 
+	-spelling error in double filter switch, paralell changed to parallel.
+
+	[ r2 ]
+	-edit lfo button takes you to the edit screen but it does not take you back to the mainscreen.
+	-statusbar font was on px too low. ( couldn't see the bottom pixels of the font )
+
+	[ r1 ]
+	-lcd knob line was 2px off when at zero value.
+	-eq curve types were 1px off. ( = jumpy cruves when switching )  
+	-waveformboxes were placed 1px wrong in the shapes.png file.
+	-changed color for pushed buttons to grey/blue instead of beige/pink.
+
+
+
+	Please report bugs/glitches to:
+	migriane_only@hotmail.com
+	or in the "Oatmeal skin" thread at the kvr instruments forum.
+
+	-february 10th 2009
+	
