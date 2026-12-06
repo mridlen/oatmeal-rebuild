@@ -9,7 +9,7 @@ jobs:
     runs-on: macos-latest   # Apple Silicon
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Third-party SDKs (pinned)
         run: |
           mkdir -p third_party && cd third_party
@@ -27,12 +27,12 @@ jobs:
       - name: Tests (x86_64 under Rosetta)
         if: always()
         run: OAT_NOBUILD=1 OAT_RUN="arch -x86_64" OAT_SHOTS=$PWD/shots/x86_64 ./engine/run_tests.sh 2>&1 | tee tests-x86_64.txt; exit ${PIPESTATUS[0]}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: Oatmeal-macos
           path: engine/dist/Oatmeal-macos.zip
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: test-results
