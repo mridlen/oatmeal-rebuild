@@ -496,7 +496,10 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
       for (int k = 0; k < 2; k++) {   // M1, M2
         const int t = pi(p, (k ? 0x2500 : 0x24a0) + 4 * s);
         if (!t) continue;
-        const float m = k ? m2 : m1, d = pf(p, (k ? 0x24f0 : 0x2490) + 4 * s), su = pf(p, k ? 0x24e4 : 0x2484);
+        // su: the M env's sustain as the original reads it back from the live program, where its coefficient update
+        // (FUN_100522a0 works in place on the program's envelope block) has clamped > 0.998 to 1
+        const float m = k ? m2 : m1, d = pf(p, (k ? 0x24f0 : 0x2490) + 4 * s);
+        float su = pf(p, k ? 0x24e4 : 0x2484); if (su > 0.998f) su = 1.f;
         const ld md = (ld)m * (ld)d, ms = ((ld)m - (ld)su) * (ld)d;
         switch (t) {
           case 7: acc(P1, ms * (ld)48.f); break;

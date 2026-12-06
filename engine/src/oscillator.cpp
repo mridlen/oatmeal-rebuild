@@ -42,9 +42,9 @@ void Oscillator::render(const OscIO& io, int n) {
   const Wavetables& wt = Wavetables::get();
   // pitch-modulation ramp
   const ld tgt = (ld)(mult_ - 1.0f) * (ld)(int32_t)inc_ + 0.5L;
-  const int32_t target = int32_t(tgt);                      // ftol truncates
-  const int32_t q = int32_t((int64_t(target) - int64_t(extra_)) / n);
-  const int32_t pstep = int32_t((ld)q + 0.5L);
+  const int32_t target = int32_t(int64_t(tgt));             // _ftol: 64-bit truncation, low 32 bits (wraps)
+  const int32_t q = int32_t(uint32_t(target) - uint32_t(extra_)) / n;   // 32-bit difference (wraps), as the original
+  const int32_t pstep = int32_t(int64_t((ld)q + 0.5L));
   if (snap_) { level_ = targetLevel_; snap_ = false; }
   const float step = float(((ld)targetLevel_ - level_) / (ld)n);
 

@@ -110,7 +110,7 @@ address-dependent pointer word at data+0x2058 is masked.
 ## Phase 9 — Validation & release ⬜ (size: M, ongoing)
 | | Item | Notes |
 |---|---|---|
-| ✅ | Full-pack A/B: render every preset (~2,200) with a fixed MIDI phrase on old and new, report per-preset difference | tools/fullab (NOTES "Full-pack A/B"): 2242 presets, 93.8 % within -90 dB, 98.9 % within -60 dB; 9 with a measurable level/spectrum difference (open) |
+| ✅ | Full-pack A/B: render every preset (~2,200) with a fixed MIDI phrase on old and new, report per-preset difference | tools/fullab (NOTES "Full-pack A/B"): 2242 presets: 26 % bit-exact, 96.3 % within -90 dB, 99.6 % within -60 dB; none with a measurable level/spectrum difference |
 | ⬜ | Listening tests on presets where random/rand() makes bit-exact comparison impossible | |
 | ⬜ | CPU profiling (the original was written for 2008 CPUs; should be fine) | |
 | ⬜ | Documentation, release packaging, archival copy of the original pack | |

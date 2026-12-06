@@ -113,13 +113,14 @@ TableView Wavetables::select(const MipSet& set, uint32_t inc) {
   };
   for (const auto& l : lv) if (inc < l.lim) return view(l.off, l.shift);
   if (inc < 0x1000000) {
-    int k = int(257.f - 256.f / (float(inc) * (1.f / 8388608.f)));
+    // 10010217: x87, one _ftol of the extended result (float arithmetic picks the neighbouring table at boundaries)
+    int k = int((long double)257.f - (long double)256.f / ((long double)inc * (long double)(1.f / 8388608.f)));
     if (k > 127) return view(0, 24);
     if (k < 0) k = 0;
     return view(0x8080 + k * 0x201, 23);
   }
   if (inc < 0x2000000) return view(0, 24);
-  int k = int(129.f - 128.f / (float(inc) * (1.f / 16777216.f)));
+  int k = int((long double)129.f - (long double)128.f / ((long double)inc * (long double)(1.f / 16777216.f)));
   if (k > 127) k = 127;
   if (k < 0) k = 0;
   return view(k * 0x101, 24);

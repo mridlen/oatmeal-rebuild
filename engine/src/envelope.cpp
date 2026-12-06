@@ -25,30 +25,28 @@ inline float smoothstep(float a, float b, float x) {
 }
 }  // namespace
 
+// FUN_100522a0: every coefficient is evaluated on the x87 (extended intermediates, sr as an integer operand) and
+// rounded once when stored; the sample counts are stored as floats before their 1/n exponents; pow = 80-bit _CIpow.
 void EnvelopeSettings::update(int sr) {
-  const float fsr = float(sr);
-  fadeRate = 1000.f / (fsr * fadeMs);
-  attackRate = 1000.f / (fsr * attackMs);
-  holdSamples = int(std::floor(double(holdMs) * sr * 0.001 + 0.5));
+  using ld = long double;
+  const ld isr = (ld)sr;
+  fadeRate = float((ld)1000.f / (isr * (ld)fadeMs));
+  attackRate = float((ld)1000.f / (isr * (ld)attackMs));
+  holdSamples = int((ld)holdMs * isr * (ld)0.001 + (ld)0.5);   // ftol
+  auto count = [&](float ms, float k) { float n = float(isr * (ld)ms * (ld)k); return n < 1.f ? 1.f : n; };
   if (breakpoint > 0.998f) breakpoint = 1.f;
   {
-    float b = breakpoint > 1e-6f ? breakpoint : 1e-6f;
-    float n = fsr * decay1Ms * 0.001f; if (n < 1.f) n = 1.f;
-    decay1Mult = float(std::pow(double(b), double(1.f / n)));
+    const float b = breakpoint < 1e-6f ? 1e-6f : breakpoint;
+    decay1Mult = float(std::pow((ld)b, 1.0L / (ld)count(decay1Ms, 0.001f)));
   }
   if (sustain > 0.998f) sustain = 1.f;
   {
-    float bp = breakpoint >= 1e-6f ? breakpoint : 1e-6f;
-    float r = sustain / bp; if (r <= 1e-6f) r = 1e-6f;
-    float n = fsr * decay2Ms * 0.001f; if (n < 1.f) n = 1.f;
-    decay2Mult = float(std::pow(double(r), double(1.f / n)));
+    const float bp = breakpoint < 1e-6f ? 1e-6f : breakpoint;
+    float r = float((ld)sustain / (ld)bp); if (r < 1e-6f) r = 1e-6f;
+    decay2Mult = float(std::pow((ld)r, 1.0L / (ld)count(decay2Ms, 0.001f)));
   }
-  {
-    float n = fsr * releaseMs * 0.001f; if (n < 1.f) n = 1.f;
-    releaseMult = float(std::pow(10.0, double(-3.f / n)));
-    float n2 = fsr * releaseMs * 0.0005f; if (n2 < 1.f) n2 = 1.f;
-    release2Mult = float(std::pow(10.0, double(-3.f / n2)));
-  }
+  releaseMult = float(std::pow(10.0L, (ld)-3.f / (ld)count(releaseMs, 0.001f)));
+  release2Mult = float(std::pow(10.0L, (ld)-3.f / (ld)count(releaseMs, 0.0005f)));
 }
 
 EnvelopeSettings EnvelopeSettings::fromProgram(const unsigned char* d, int off) {
@@ -65,9 +63,9 @@ void Envelope::setSampleRate(int sr) {
 
 float Envelope::shaped(const EnvelopeSettings& s) const {
   switch (state_) {
-    case Fade: case Attack: return (2.f - x_) * x_;
-    case Decay1: return smoothstep(1.f, s.breakpoint, x_);
-    case Decay2Down: case Decay2Up: return smoothstep(s.sustain, s.breakpoint, x_);
+    case Fade: case Attack: return float((2.0L - (long double)x_) * (long double)x_);
+    case Decay1: return float(smoothLd(1.f, s.breakpoint, x_));
+    case Decay2Down: case Decay2Up: return float(smoothLd(s.sustain, s.breakpoint, x_));
     default: return x_;
   }
 }

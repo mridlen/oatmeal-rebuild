@@ -697,10 +697,20 @@ indices at or after the position; removal decrements them (also when the removed
      speed the increments are not re-rolled at the next block.
   3. A NEW voice always resets its two LFOs (1006401d jumps to the reset at 10064093); LFO retrigger (0x2278) only
      decides for a re-struck voice. Audible in normal use: with retrigger off the rebuild's LFOs never restarted.
-- Result (2242): bit-exact 204, <= -120 dB 1387, -120..-90 dB 512, -90..-60 dB 114, > -60 dB 23, silent 2
-  (error energy relative to the reference over the whole render). Of the 137 above -90 dB only 9 differ in level
-  envelope (mean > 0.1 dB) or 1/3-octave spectrum (> 0.5 dB): Third_Raieck 49, core_oatmeal_01_32 22, Four_Coverta_Meet
-  14 / 8 / 63 / 53, Echopark 22, Ann (24 more) 4, ReverseEngineer_02 23. The rest are small sample offsets with an
-  identical spectrum (largest group: X/Y driven by a MIDI CC; residual ~1e-4 from the CC's step onward).
-- Open: core_oatmeal_01_32:22 — starts as a 7e-9 difference near the first note-off and grows; noise amp 0 -> -59 dB
-  (noise path, high noise-filter resonance). The other 8 not yet looked at.
+- Second round (the presets that still differed in level / spectrum), all fixed:
+  4. Note-off level (Envelope::shaped): the decay smoothstep is evaluated in 80-bit (as 100050c0); in float it
+     cancels badly when the breakpoint is close to 1 (core_oatmeal_01_32:22, then amplified by resonant noise).
+  5. Envelope coefficients (FUN_100522a0): x87 throughout, sr as an integer operand, sample counts stored as float,
+     exponents 1/n and -3/n extended, 80-bit pow, rounded once (was float/double steps).
+  6. Oscillator pitch-mod step (FUN_10010650): target = _ftol (64-bit, low 32 bits: wraps for huge multipliers), and
+     (target - extra) is a 32-bit difference before the idiv (sub/cdq/idiv). Mattered for osc 2 transposed +48 st with
+     a pitch envelope (Four_Coverta_Meet:14).
+  7. Wavetable index above 0x800000 (FUN_10010060): 257 - 256/(inc*2^-23) in extended precision before _ftol.
+  8. The coefficient update works in place on the live program's envelope block, so an M env sustain > 0.998 is
+     read back as 1.0 by the mod matrix's (m - sustain) pitch / cutoff targets (Four_Coverta_Meet:63, 24 st).
+- Result (2242): bit-exact 588, <= -120 dB 1257, -120..-90 dB 312, -90..-60 dB 74, > -60 dB 9, silent 2 (error
+  energy relative to the reference). None of the 83 above -90 dB differs in level envelope (mean > 0.1 dB) or
+  1/3-octave spectrum (> 0.5 dB): all are small sample offsets that FM / hard sync / high resonance enlarge.
+- Known small residuals (not chased): a global free LFO at minimum speed with 24 st pitch depth (-90 dB on Init);
+  M1 attack into an osc pitch target at high notes (Third_Raieck:49, -83 dB); XY driven by a MIDI CC (~1e-4 after
+  the CC step).
