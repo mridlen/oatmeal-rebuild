@@ -38,7 +38,7 @@ namespace {
 const char* kFeatures[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER, CLAP_PLUGIN_FEATURE_STEREO, nullptr};
 const clap_plugin_descriptor_t kDesc = {
     CLAP_VERSION_INIT, "org.oatmeal-rebuild.oatmeal", "Oatmeal64", "Fuzzpilz",
-    "", "", "", "0.9.0", "Oatmeal64 by Fuzzpilz: the Oatmeal synthesizer as a native 64-bit plugin", kFeatures};
+    "", "", "", "1.0.0", "Oatmeal64 by Fuzzpilz: the Oatmeal synthesizer as a native 64-bit plugin", kFeatures};
 constexpr clap_id kParamProgram = 0;
 constexpr uint32_t kStateMagic = 0x4f617443;   // "OatC"
 

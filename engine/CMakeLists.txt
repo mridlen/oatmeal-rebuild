@@ -87,7 +87,7 @@ elseif(APPLE)
   # CLAP on macOS is a bundle: Oatmeal64.clap/Contents/{MacOS/Oatmeal64, Resources}
   set_target_properties(oatmeal_clap PROPERTIES BUNDLE TRUE BUNDLE_EXTENSION clap SUFFIX ""
                         MACOSX_BUNDLE_GUI_IDENTIFIER org.oatmeal-rebuild.oatmeal.clap MACOSX_BUNDLE_BUNDLE_NAME Oatmeal64
-                        MACOSX_BUNDLE_BUNDLE_VERSION 0.9.0 MACOSX_BUNDLE_SHORT_VERSION_STRING 0.9.0)
+                        MACOSX_BUNDLE_BUNDLE_VERSION 1.0.0 MACOSX_BUNDLE_SHORT_VERSION_STRING 1.0.0)
   add_executable(clap_gui_test plugin/clap_gui_test.cpp plugin/clap_gui_host_cocoa.mm)
   target_compile_options(clap_gui_test PRIVATE $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>)
   target_include_directories(clap_gui_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../third_party/clap/include)
