@@ -33,7 +33,7 @@ struct X87Extended {
   }
   ~X87Extended() { __asm__ volatile("fldcw %0" : : "m"(saved)); }
 #else
-  X87Extended() = default;   // no x87 (arm64): nothing to do
+  X87Extended() {}   // no x87 (arm64): nothing to do (user-provided, so a guard object is not an "unused variable")
 #endif
   X87Extended(const X87Extended&) = delete;
   X87Extended& operator=(const X87Extended&) = delete;
