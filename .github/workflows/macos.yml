@@ -16,6 +16,7 @@ jobs:
           git clone -q --depth 1 --branch 1.2.11 https://github.com/free-audio/clap.git
           git clone -q --depth 1 --branch v0.18.0 https://github.com/free-audio/clap-wrapper.git
           git clone -q --depth 1 --branch v3.8.0_build_66 --recursive --shallow-submodules https://github.com/steinbergmedia/vst3sdk.git
+          git clone -q --depth 1 --branch AudioUnitSDK-1.1.0 https://github.com/apple/AudioUnitSDK.git
       - name: Build (universal) and package
         run: ./engine/build_plugin.sh mac
       - name: Build the VST3 validator

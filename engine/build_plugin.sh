@@ -11,7 +11,7 @@
 #   ./build_plugin.sh mac        on macOS: universal (arm64 + x86_64) build of everything (tests too), ad-hoc signed
 #                                bundles -> dist/Oatmeal64-macos(.zip)  (CI: .github/workflows/macos.yml)
 # Every package carries the original manual ("Oatmeal Manual"), the bank collection and README.txt (install + credits).
-# Needs ../third_party/{clap 1.2.11, clap-wrapper v0.18.0, vst3sdk v3.8.0_build_66} (see NOTES.md, phase 8).
+# Needs ../third_party/{clap 1.2.11, clap-wrapper v0.18.0, vst3sdk v3.8.0_build_66, macOS: AudioUnitSDK AudioUnitSDK-1.1.0} (see NOTES.md, phase 8).
 set -e
 E=$(cd "$(dirname "$0")" && pwd); ROOT=$(dirname "$E")
 PACK=$ROOT/assets; [ -f "$PACK/oatmealprs.dat" ] || PACK="$HOME/Dropbox/Apps/Fuzzpilz_Oatmeal_VSTi_All-In-One_Pack"
