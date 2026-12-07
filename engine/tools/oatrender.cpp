@@ -1,3 +1,4 @@
+#include <chrono>
 // oatrender FILE PROGRAM EVENTS OUT.wav [SECONDS_TAIL] — offline render with the plugin's Synth (host blocks of 512)
 // EVENTS: "start_sec note vel dur_sec" lines, as oathost's render
 #include <algorithm>
@@ -49,11 +50,14 @@ int main(int argc, char** argv) {
   std::stable_sort(ev.begin(), ev.end(), [](const E& a, const E& b) { return a.fr < b.fr; });   // as oathost
   const long total = long((end + (argc > 5 ? atof(argv[5]) : 1.0)) * sr);
   std::vector<float> L(total), R(total);
+  const auto t0 = std::chrono::steady_clock::now();
   for (long pos = 0; pos < total; pos += 512) {
     const int n = int(std::min<long>(512, total - pos));
     for (auto& x : ev) if (x.fr >= pos && x.fr < pos + n) s.midi(int(x.fr - pos), uint8_t(x.st), uint8_t(x.n), uint8_t(x.v));
     s.process(&L[pos], &R[pos], n);
   }
+  if (getenv("OAT_TIME"))
+    fprintf(stderr, "render time %.1f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count());
   if (const char* ref = getenv("OAT_REF")) {   // compare with a reference render (float WAV, e.g. from oathost)
     const auto r = readFile(ref);
     size_t i = 12; const float* d = nullptr; size_t nd = 0;

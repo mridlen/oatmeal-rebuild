@@ -28,17 +28,17 @@ if [ "$MODE" = win ]; then
   [ -n "${OAT_NOBUILD:-}" ] || { cmake -S $E -B $BD -DCMAKE_TOOLCHAIN_FILE=$E/cmake/mingw64.cmake -DCMAKE_BUILD_TYPE=Release >/dev/null &&
     cmake --build $BD -j >/dev/null || exit 1; }
   wrap $BD/wrap wine $BD .exe; B=$BD/wrap; NULL=NUL
-  CLAP=$BD/Oatmeal.clap; VST3=$BD/Release/Oatmeal.vst3; VAL="wine $ROOT/tools/vst3validator/build-win/bin/validator.exe"
+  CLAP=$BD/Oatmeal64.clap; VST3=$BD/Release/Oatmeal64.vst3; VAL="wine $ROOT/tools/vst3validator/build-win/bin/validator.exe"
 else
   BD=$E/build
   [ -n "${OAT_NOBUILD:-}" ] || { cmake -S $E -B $BD -DCMAKE_BUILD_TYPE=Release >/dev/null && cmake --build $BD -j >/dev/null || exit 1; }
   B=$BD; NULL=/dev/null
   if [ -n "${OAT_RUN:-}" ]; then wrap $BD/wrap "$OAT_RUN" $BD ""; B=$BD/wrap; fi
   if [ "$OS" = Darwin ]; then
-    CLAP=$BD/Oatmeal.clap/Contents/MacOS/Oatmeal; VST3=$BD/Oatmeal.vst3; VAL=$ROOT/tools/vst3validator/build/bin/validator
+    CLAP=$BD/Oatmeal64.clap/Contents/MacOS/Oatmeal64; VST3=$BD/Oatmeal64.vst3; VAL=$ROOT/tools/vst3validator/build/bin/validator
     [ -x "$VAL" ] || VAL=$ROOT/tools/vst3validator/build/bin/Release/validator
   else
-    CLAP=$BD/Oatmeal.clap; VST3=$BD/Release/Oatmeal.vst3; VAL=$ROOT/tools/vst3validator/build/bin/Release/validator
+    CLAP=$BD/Oatmeal64.clap; VST3=$BD/Release/Oatmeal64.vst3; VAL=$ROOT/tools/vst3validator/build/bin/Release/validator
   fi
   [ -n "${OAT_RUN:-}" ] && VAL="$OAT_RUN $VAL"
 fi
@@ -87,7 +87,7 @@ T=$(mktemp -d)
 $B/clap_host_test "$CLAP" $T/p.wav >$T/host.txt 2>&1 || { rc=1; echo "plugin host test FAILED"; cat $T/host.txt; }
 grep -q 'max diff 0 ' $T/host.txt && echo "plugin: renders, state round trip identical" || { rc=1; echo "plugin: state round trip DIFFERS"; }
 if [ "$MODE" = win ] && [ -x $E/build/clap_host_test ]; then
-  $E/build/clap_host_test $E/build/Oatmeal.clap $T/l.wav >/dev/null 2>&1
+  $E/build/clap_host_test $E/build/Oatmeal64.clap $T/l.wav >/dev/null 2>&1
   if cmp -s $T/p.wav $T/l.wav; then echo "win plugin: render identical to the Linux plugin"; else echo "win plugin: render DIFFERS"; rc=1; fi
 fi
 # GUI: knob drag, page switch, waveform drawing + menu, random patch (Linux also save bank through a stand-in dialog)

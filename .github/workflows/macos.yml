@@ -27,15 +27,24 @@ jobs:
       - name: Tests (x86_64 under Rosetta)
         if: always()
         run: OAT_NOBUILD=1 OAT_RUN="arch -x86_64" OAT_SHOTS=$PWD/shots/x86_64 ./engine/run_tests.sh 2>&1 | tee tests-x86_64.txt; exit ${PIPESTATUS[0]}
+      - name: Audio Unit validation (auval)
+        if: always()
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R engine/build/Oatmeal64.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -a | grep -i oatm || true
+          auval -strict -v aumu Oatm Fzpz 2>&1 | tee auval.txt | tail -40; grep -q 'AU VALIDATION SUCCEEDED' auval.txt
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: Oatmeal-macos
-          path: engine/dist/Oatmeal-macos.zip
+          name: Oatmeal64-macos
+          path: engine/dist/Oatmeal64-macos.zip
       - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: test-results
           path: |
             tests-*.txt
+            auval.txt
             shots/

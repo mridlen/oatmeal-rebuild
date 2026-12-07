@@ -1,3 +1,4 @@
+#include "x87.h"
 #include "voice.h"
 #include <cstring>
 #include <cmath>
@@ -9,7 +10,7 @@ namespace oatmeal {
 // 1000dedf: tune * O^((note-69 + offset) * (1/12 as double)), offset = random freq (float semitones)
 double noteFrequency(const Patch& p, int note, float offset) {
   using ld = long double;
-  return double(std::pow((ld)p.octaveRatio(), ((ld)((note & 0xff) - 69) + (ld)offset) * (ld)(1.0 / 12.0)) * (ld)p.tuneMain());
+  return double(powc((ld)p.octaveRatio(), ((ld)((note & 0xff) - 69) + (ld)offset) * (ld)(1.0 / 12.0)) * (ld)p.tuneMain());
 }
 
 float pitchOffset(const Patch& p, int note, float bend) {   // 1000d981: cents*0.01f + G*12f + bend, stored float
@@ -21,7 +22,7 @@ float pitchOffset(const Patch& p, int note, float bend) {   // 1000d981: cents*0
 // O^(C/12) as the voice computes it per block (10060f10): extended precision, stored to float
 static float pitchMultiplier(const Patch& p, float c) {
   long double e = (long double)c * (long double)(1.0f / 12.0f);
-  return float(std::pow((long double)p.octaveRatio(), e));
+  return float(powc((long double)p.octaveRatio(), e));
 }
 
 static uint32_t hzToInc(long double hz, int sr) {
@@ -37,7 +38,7 @@ void Voice::unisonFactors(const Patch& p, int N, float D) {   // D: detune (cent
   using ld = long double;
   const ld O = p.octaveRatio();
   const float R = p.unisonDetuneRand();
-  auto powO = [&](ld e) { return float(std::pow(O, e)); };
+  auto powO = [&](ld e) { return float(powc(O, e)); };
   if (N < 2) { fac_[0] = 1.f; return; }
   int k0 = 0, pairs;
   if (N & 1) {
@@ -59,7 +60,7 @@ void Voice::unisonFactors(const Patch& p, int N, float D) {   // D: detune (cent
 uint32_t Voice::osc2Increment(const Patch& p, uint32_t base1, float p2) const {
   long double f1 = (long double)base1 * (long double)sr_ * (1.0L / 4294967296.0L);
   const long double e = (long double)float((long double)p2 * (long double)(1.0f / 12.0f)) + (long double)p.osc2Transpose();
-  long double f2 = f1 * std::pow((long double)p.octaveRatio(), e) + p.osc2DetuneHz();
+  long double f2 = f1 * powc((long double)p.octaveRatio(), e) + p.osc2DetuneHz();
   return hzToInc(f2, sr_);
 }
 
@@ -151,7 +152,7 @@ void Voice::noteOn(const Patch& p, int note, float vel, double freq, const Voice
     using ld = long double;
     const Patch::PitchEnv pe = p.pitchEnv(sr_);
     const ld x = std::log((ld)freq / (ld)p.tuneMain()) / (ld)p.lnOctave() - (ld)pe.keyRef * (ld)(1.0f / 12.0f);
-    envSpeed_ = float(std::pow((ld)p.octaveRatio(), x * ((ld)pe.keyTrack + pe.keyTrack)));
+    envSpeed_ = float(powc((ld)p.octaveRatio(), x * ((ld)pe.keyTrack + pe.keyTrack)));
     // pitch envelope (10064100): idle voice starts at the start ratio, a sounding one returns to it first
     // mode >= 2 (legato) keeps a sounding voice's pitch envelope, clamped to its attack..sustain states (100641c7)
     if (alreadySounding) {
@@ -189,7 +190,7 @@ void Voice::noteOn(const Patch& p, int note, float vel, double freq, const Voice
   }
   // 10063e41: random amp factor, velocity gain
   velocity_r_ = vel;
-  randAmp_ = float(std::pow(10.0L, ((ld)R() * (ld)6.103515625e-05f - 1.0L) * (ld)p.randomAmp() * (ld)0.05f));
+  randAmp_ = float(powc(10.0L, ((ld)R() * (ld)6.103515625e-05f - 1.0L) * (ld)p.randomAmp() * (ld)0.05f));
   // phase inits (FUN_100103b0 / FUN_10010440): ftol(((r*2^-14 - 1)*rand*0.5 + phase) * 2^32 + 0.5)
   auto phase = [&](float ph, float rnd) {
     const ld x = (((ld)R() * (ld)6.103515625e-05f - 1.0L) * (ld)rnd * (ld)0.5f + (ld)ph) * 4294967296.0L + 0.5L;
@@ -264,14 +265,14 @@ float Voice::pitchEnvFactor(const Patch& p, int n, float speed) {
       break;
     }
     case 5: case 6: {
-      const ld v = std::pow((ld)e.decayCoef, (ld)dt * fn) * penv_;
+      const ld v = powc((ld)e.decayCoef, (ld)dt * fn) * penv_;
       penv_ = float(v);
       if (penvState_ == 5 ? !(v > e.susR) : !(v < e.susR)) { penv_ = e.susR; penvState_ = 7; }
       break;
     }
     case 7: penv_ = e.susR; break;
     case 8: {
-      const ld v = std::pow((ld)e.relCoef, (ld)dt * fn) * penv_;
+      const ld v = powc((ld)e.relCoef, (ld)dt * fn) * penv_;
       penv_ = float(v);
       if (v < (ld)9.99999975e-05f) { penv_ = 0.f; penvState_ = 0; }
       else if (v > 1048576.0L) penv_ = 1048576.f;
@@ -280,8 +281,8 @@ float Voice::pitchEnvFactor(const Patch& p, int n, float speed) {
     default: break;
   }
   float r = penv_;
-  if (e.velSens > 0.001f) r = float(std::pow((ld)r, ((ld)velocity_r_ - 1.0L) * e.velSens + 1.0L));
-  else if (e.velSens < -0.001f) r = float(std::pow((ld)r, (ld)velocity_r_ * e.velSens + 1.0L));
+  if (e.velSens > 0.001f) r = float(powc((ld)r, ((ld)velocity_r_ - 1.0L) * e.velSens + 1.0L));
+  else if (e.velSens < -0.001f) r = float(powc((ld)r, (ld)velocity_r_ * e.velSens + 1.0L));
   return r;
 }
 
@@ -306,8 +307,8 @@ inline int pi(const Patch& p, int o) { return p.i(o); }
 // mod-matrix "amp" factor for unipolar sources (1005d630): d > 0: k = 10^(-3d), (1-k)v + k; else k = 10^(3d),
 // (1-v)(1-k) + k; multiplied into acc (float store)
 inline float depthMul(float acc, float d, float v) {
-  if (d > 0.f) { const ld k = std::pow(10.0L, (ld)d * (ld)-3.0f); return float(((1.0L - k) * (ld)v + k) * (ld)acc); }
-  const ld k = std::pow(10.0L, (ld)d * (ld)3.0f);
+  if (d > 0.f) { const ld k = powc(10.0L, (ld)d * (ld)-3.0f); return float(((1.0L - k) * (ld)v + k) * (ld)acc); }
+  const ld k = powc(10.0L, (ld)d * (ld)3.0f);
   return float(((1.0L - (ld)v) * (1.0L - k) + k) * (ld)acc);
 }
 inline uint32_t ftolU(ld v) { return uint32_t((uint64_t)(int64_t)v); }
@@ -358,7 +359,7 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
     auto fac = [&](ld sum, bool useLd) {
       const float f = float(sum);
       if (useLd ? sum == 0.0L : f == 0.f) return 1.f;
-      return float(std::pow(2.0L, (ld)f + (ld)f));
+      return float(powc(2.0L, (ld)f + (ld)f));
     };
     spAmp = fac(sA, true); spFilt = fac(sF, false); spMod = fac(sM, false); spPitch = fac(sP, false);
   }
@@ -371,7 +372,7 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
       ms.update(sr_);
       m[k] = menv_[k].processBlock(ms, n, spMod, pedal);
       const float vs = pf(p, k ? 0x2514 : 0x2510);
-      if (vs > 0.001f) m[k] = float(std::pow((ld)velocity_r_, (ld)vs + (ld)vs) * (ld)m[k]);
+      if (vs > 0.001f) m[k] = float(powc((ld)velocity_r_, (ld)vs + (ld)vs) * (ld)m[k]);
       else if (vs < -0.001f) m[k] = float(((ld)velocity_r_ * (ld)vs + 1.0L) * (ld)m[k]);
     }
     auto dep = [&](int t, ld v) {
@@ -398,10 +399,10 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
       for (int k = 0; k < 6; k++) if (cT(p, k, s)) add(cT(p, k, s), 8, (ld)cD(p, k, s) * (ld)CC[k]);
     }
     const float fd1 = float(d1), fd2 = float(d2), fs1 = float(s1), fs2 = float(s2);
-    A90 = std::fabs(d1) > (ld)0.001f ? float(std::pow(2.0L, (ld)fd1 * (ld)3.0f)) : 1.f;
-    A70 = std::fabs(fd2) > 0.001f ? float(std::pow(2.0L, (ld)fd2 * (ld)3.0f)) : 1.f;
-    A4c = std::fabs(fs1) > 0.001f ? float(std::pow(2.0L, (ld)fs1 + (ld)fs1)) : 1.f;
-    A2c = std::fabs(fs2) > 0.001f ? float(std::pow(2.0L, (ld)fs2 + (ld)fs2)) : 1.f;
+    A90 = std::fabs(d1) > (ld)0.001f ? float(powc(2.0L, (ld)fd1 * (ld)3.0f)) : 1.f;
+    A70 = std::fabs(fd2) > 0.001f ? float(powc(2.0L, (ld)fd2 * (ld)3.0f)) : 1.f;
+    A4c = std::fabs(fs1) > 0.001f ? float(powc(2.0L, (ld)fs1 + (ld)fs1)) : 1.f;
+    A2c = std::fabs(fs2) > 0.001f ? float(powc(2.0L, (ld)fs2 + (ld)fs2)) : 1.f;
   }
   // --- 5. per-note LFOs (1005e4fb), XY targets 10 / 11 (LFO depth: pitch scale and pan / value factor)
   float lfo1 = vm.lfo1, lfo2 = vm.lfo2, pitch1 = vm.pitch1, pitch2 = vm.pitch2, pan1 = vm.pan1, pan2 = vm.pan2;
@@ -419,7 +420,7 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
     // pan term: bip * P (* k) + pan, value *= k, k = 2^(4 s) when |s| > 0.005
     auto panK = [&](float& pan, float& val, ld bip, int pOff, float s, bool kFirst) {
       if (std::fabs(s) > 0.005f) {
-        const ld k = std::pow(2.0L, (ld)s * (ld)4.0f);
+        const ld k = powc(2.0L, (ld)s * (ld)4.0f);
         pan = kFirst ? float(k * (ld)pf(p, pOff) * bip + (ld)pan) : float(bip * (ld)pf(p, pOff) * k + (ld)pan);
         val = float(k * (ld)val);
       } else pan = float(bip * (ld)pf(p, pOff) + (ld)pan);
@@ -436,8 +437,8 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
         const float f10 = float(s10), f11 = float(s11);
         if ((ld)p2 + (ld)p1 > 0.0L) {
           float a1 = pitchAmt(p1), a2 = pitchAmt(p2);
-          if (std::fabs(s10) > (ld)0.005f) a1 = float(std::pow(O, (ld)f10 + (ld)f10) * (ld)a1);
-          if (std::fabs(f11) > 0.005f) a2 = float(std::pow(O, (ld)f11 + (ld)f11) * (ld)a2);
+          if (std::fabs(s10) > (ld)0.005f) a1 = float(powc(O, (ld)f10 + (ld)f10) * (ld)a1);
+          if (std::fabs(f11) > 0.005f) a2 = float(powc(O, (ld)f11 + (ld)f11) * (ld)a2);
           const ld b1 = (ld)lfo1 + (ld)lfo1 - 1.0L, b2 = (ld)lfo2 + (ld)lfo2 - 1.0L;
           pitch1 = float(b1 * (ld)a1 + (ld)pitch1);
           pitch2 = float(b2 * (ld)a2 + (ld)pitch2);
@@ -453,7 +454,7 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
         const float f10 = float(s10);
         if (p1 > 0.f) {
           float a1 = pitchAmt(p1);
-          if (std::fabs(s10) > (ld)0.005f) a1 = float(std::pow(O, (ld)f10 * (ld)4.0f) * (ld)a1);
+          if (std::fabs(s10) > (ld)0.005f) a1 = float(powc(O, (ld)f10 * (ld)4.0f) * (ld)a1);
           const ld b1 = (ld)lfo1 + (ld)lfo1 - 1.0L;
           pitch1 = float(b1 * (ld)a1 + (ld)pitch1);
           panK(pan1, lfo1, (ld)float(b1), 0x23f8, f10, false);
@@ -467,7 +468,7 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
       const float f11 = float(s11);
       if (p2 > 0.f) {
         float a2 = pitchAmt(p2);
-        if (std::fabs(s11) > (ld)0.005f) a2 = float(std::pow(O, (ld)f11 * (ld)4.0f) * (ld)a2);
+        if (std::fabs(s11) > (ld)0.005f) a2 = float(powc(O, (ld)f11 * (ld)4.0f) * (ld)a2);
         const ld b2 = (ld)lfo2 + (ld)lfo2 - 1.0L;
         pitch2 = float(b2 * (ld)a2 + (ld)pitch2);
         panK(pan2, lfo2, (ld)float(b2), 0x23fc, f11, false);
@@ -543,9 +544,9 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
           case 21: acc(P1, vd * (ld)24.f); break;
           case 22: acc(P2, vd * (ld)24.f); break;
           case 23: acc(PN, vd * (ld)24.f); break;
-          case 18: A1 = float(std::pow(10.0L, vd * (ld)3.0f) * (ld)A1); break;
-          case 19: A2 = float(std::pow(10.0L, vd * (ld)3.0f) * (ld)A2); break;
-          case 20: AN = float(std::pow(10.0L, vd * (ld)3.0f) * (ld)AN); break;
+          case 18: A1 = float(powc(10.0L, vd * (ld)3.0f) * (ld)A1); break;
+          case 19: A2 = float(powc(10.0L, vd * (ld)3.0f) * (ld)A2); break;
+          case 20: AN = float(powc(10.0L, vd * (ld)3.0f) * (ld)AN); break;
           case 24: acc(FM, vd); break;
           case 25: acc(NR, vd); break;
           case 32: acc(DET, std::fabs((ld)d) * (ld)d * (ld)v * (ld)1200.f); break;
@@ -575,9 +576,9 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
     }
   }
   unisonFactors(p, N, DET);
-  const float P1f = std::fabs(P1) > 0.001f ? float(std::pow(O, (ld)P1 * (ld)(1.0f / 12.0f))) : 1.f;
+  const float P1f = std::fabs(P1) > 0.001f ? float(powc(O, (ld)P1 * (ld)(1.0f / 12.0f))) : 1.f;
   // 10060f10: M = O^((A90 pitch1 + A70 pitch2 + C) / 12) * pitch envelope
-  const float M = float(std::pow(O, ((ld)A90 * (ld)pitch1 + (ld)A70 * (ld)pitch2 + (ld)offset_) *
+  const float M = float(powc(O, ((ld)A90 * (ld)pitch1 + (ld)A70 * (ld)pitch2 + (ld)offset_) *
                                         (ld)(1.0f / 12.0f)) * (ld)penvF);
   float S = SPR;
   if (S > 1.f) S = 1.f; else if (S < -1.f) S = -1.f;
@@ -587,7 +588,7 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
   Oscillator& o10 = osc_[0][0];
   const bool noise = p.noiseAmp() > 0.f && rand_;
   if (noise) {
-    const ld F = std::pow((ld)p.octaveRatio(), ((ld)PN + (ld)p.noiseTranspose()) * (ld)(1.0f / 12.0f));
+    const ld F = powc((ld)p.octaveRatio(), ((ld)PN + (ld)p.noiseTranspose()) * (ld)(1.0f / 12.0f));
     const float Ff = float(F);
     auto hz = [&](uint32_t inc) { return float((ld)sr_ * (ld)inc * (1.0L / 4294967296.0L) * (ld)Ff); };
     noise_.setFrequency(hz(o10.increment()));
@@ -603,13 +604,13 @@ bool Voice::render(const Patch& p, float* outL, float* outR, int n, const VoiceM
   float atLevel = 1.f;
   {
     const float dB = p.oscAftertouch();
-    if (dB > 0.01f) atLevel = float(std::pow(10.0L, ((ld)at - 1.0L) * (ld)dB * (ld)0.05f));
-    else if (dB < -0.01f) atLevel = float(std::pow(10.0L, (ld)at * (ld)dB * (ld)0.05f));
+    if (dB > 0.01f) atLevel = float(powc(10.0L, ((ld)at - 1.0L) * (ld)dB * (ld)0.05f));
+    else if (dB < -0.01f) atLevel = float(powc(10.0L, (ld)at * (ld)dB * (ld)0.05f));
   }
   float Mk[2];
   for (int k = 0; k < 2; k++) {   // 10061198: osc 1 also takes the matrix pitch factor (osc 2's goes into its increment)
     const float ap = p.afterpitch(k);
-    const ld f = std::fabs(ap) > 0.01f ? std::pow((ld)p.octaveRatio(), (ld)at * (ld)ap * (ld)0.0833333358f) : 1.0L;
+    const ld f = std::fabs(ap) > 0.01f ? powc((ld)p.octaveRatio(), (ld)at * (ld)ap * (ld)0.0833333358f) : 1.0L;
     Mk[k] = k == 0 ? float((ld)P1f * f * (ld)M) : float(f * (ld)M);
   }
   // pulse width / PWM inputs (10061140): matrix + manager array

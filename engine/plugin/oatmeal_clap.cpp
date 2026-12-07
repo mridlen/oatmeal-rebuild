@@ -37,8 +37,8 @@ namespace {
 
 const char* kFeatures[] = {CLAP_PLUGIN_FEATURE_INSTRUMENT, CLAP_PLUGIN_FEATURE_SYNTHESIZER, CLAP_PLUGIN_FEATURE_STEREO, nullptr};
 const clap_plugin_descriptor_t kDesc = {
-    CLAP_VERSION_INIT, "org.oatmeal-rebuild.oatmeal", "Oatmeal (64-bit rebuild)", "Oatmeal rebuild (original by Fuzzpilz)",
-    "", "", "", "0.9.0", "Native rebuild of the Oatmeal VSTi synthesizer", kFeatures};
+    CLAP_VERSION_INIT, "org.oatmeal-rebuild.oatmeal", "Oatmeal64", "Fuzzpilz",
+    "", "", "", "0.9.0", "Oatmeal64 by Fuzzpilz: the Oatmeal synthesizer as a native 64-bit plugin", kFeatures};
 constexpr clap_id kParamProgram = 0;
 constexpr uint32_t kStateMagic = 0x4f617443;   // "OatC"
 
@@ -521,7 +521,7 @@ const clap_plugin_gui_t kGui = {guiIsApiSupported, guiGetPreferredApi, guiCreate
                                 guiCanResize, guiGetResizeHints, guiAdjustSize, guiSetSize, guiSetParent, guiSetTransient,
                                 guiSuggestTitle, guiShow, guiHide};
 const char* const kAbout =
-    "Oatmeal, (c) 2005-8 Jakob Katz or something.\n\nRelease 38-1.\n\n64-bit rebuild of the original plugin. "
+    "Oatmeal, (c) 2005-8 Jakob Katz or something.\n\nRelease 38-1.\n\nOatmeal64: the original plugin rebuilt as native 64-bit code. "
     "Skin PNGs by libpng. CLAP plugin; VST3 via clap-wrapper.";
 
 void GuiModel::special(int a) {

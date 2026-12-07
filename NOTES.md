@@ -718,3 +718,21 @@ indices at or after the position; removal decrements them (also when the removed
 - Known small residuals (not chased): a global free LFO at minimum speed with 24 st pitch depth (-90 dB on Init);
   M1 attack into an osc pitch target at high notes (Third_Raieck:49, -83 dB); XY driven by a MIDI CC (~1e-4 after
   the CC step).
+
+## CPU (2026-12-06)
+- Stress test: 12-note chord held 4 s + 32 fast notes, 9 s of audio; render-loop time (OAT_TIME=1 in oathost and
+  oatrender), same core, Ryzen 5 2500U (2017 laptop).
+- Profile (eu-stack sampling; gprof misses libm): about half the time was glibc powl, mostly EnvelopeSettings::update
+  (per envelope, voice and block) plus per-block pow in filter / distortion / pitch env / voice. Fix, bit-identical:
+  EnvelopeSettings::update memoised (64 slots per thread), and powc() (x87.h) = std::pow on two long doubles with a
+  512-slot per-thread memo, used in the hot files (static_assert: long double operands only).
+- -msse3 on x86-64 (option OAT_SSE3): fisttp instead of fnstcw/fldcw around each truncation; ~3 %.
+- Result, every 10th preset (225): rebuild/original CPU 0.68 overall (median 0.67, p90 0.93, worst 1.85 on a light
+  preset); heaviest rebuild preset 20 % of one core under the stress test. Full pack unchanged (588 bit-exact).
+
+## Release naming / packaging (2026-12-06)
+- Name: Oatmeal64 by Fuzzpilz (CLAP name "Oatmeal64", vendor "Fuzzpilz"); files Oatmeal64.{clap,vst3,component}.
+  The CLAP id (org.oatmeal-rebuild.oatmeal) and so the VST3 class id are unchanged: saved projects still load.
+- AUv2 (macOS): clap-wrapper target_add_auv2_wrapper, explicit config aumu / Oatm / Fzpz; auval in macOS CI.
+- build_plugin.sh linux|win|mac -> dist/Oatmeal64-*.zip: plugins, "Oatmeal Manual" (the original oatmeal.html +
+  images, from assets/oatmeal manual; the build fails without it), Banks (pack collection + BLANK.omb), README.txt.

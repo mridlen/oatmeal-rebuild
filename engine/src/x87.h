@@ -1,6 +1,9 @@
 // Oatmeal rebuild — x87 instructions the original uses directly (fsin/fcos on 80-bit values).
 #pragma once
 #include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <type_traits>
 
 namespace oatmeal {
 
@@ -35,5 +38,25 @@ struct X87Extended {
   X87Extended(const X87Extended&) = delete;
   X87Extended& operator=(const X87Extended&) = delete;
 };
+
+// pow on 80-bit operands, memoised per thread. glibc's powl is far slower than the original's x87 sequence, and the
+// engine calls it per voice per block with operands that rarely change (coefficients, ratios): same result, cached.
+// Both operands must already be long double, so no float / double call can be widened by accident.
+template <class A, class B>
+inline long double powc(A x, B y) {
+  static_assert(std::is_same<A, long double>::value && std::is_same<B, long double>::value, "powc: long double only");
+  constexpr size_t K = sizeof(long double) >= 10 ? 10 : sizeof(long double);   // value bytes (x87: 10, no padding)
+  struct Slot { unsigned char k[2 * K]; long double r; bool used; };
+  thread_local Slot memo[512];
+  unsigned char key[2 * K];
+  std::memcpy(key, &x, K); std::memcpy(key + K, &y, K);
+  uint32_t h = 2166136261u;
+  for (size_t i = 0; i < 2 * K; i++) h = (h ^ key[i]) * 16777619u;
+  Slot& s = memo[(h ^ (h >> 15)) & 511];
+  if (s.used && std::memcmp(s.k, key, sizeof key) == 0) return s.r;
+  s.r = std::pow(x, y);
+  std::memcpy(s.k, key, sizeof key); s.used = true;
+  return s.r;
+}
 
 }  // namespace oatmeal

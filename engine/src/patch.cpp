@@ -1,3 +1,4 @@
+#include "x87.h"
 #include "patch.h"
 #include <algorithm>
 #include <cmath>
@@ -33,12 +34,12 @@ Patch::PitchEnv Patch::pitchEnv(int sr) const {
               rel = f(0x2334);
   const float fsr = float(sr);
   e.on = i(0x2308) != 0;
-  e.startR = start > -48.f ? float(std::pow(2.0L, (ld)start * (ld)(1.0f / 12.0f))) : 0.f;
-  e.peakR = float(std::pow(O, (ld)peak * (ld)(1.0f / 12.0f)));
-  e.susR = float(std::pow(O, (ld)sus * (ld)(1.0f / 12.0f)));
+  e.startR = start > -48.f ? float(powc(2.0L, (ld)start * (ld)(1.0f / 12.0f))) : 0.f;
+  e.peakR = float(powc(O, (ld)peak * (ld)(1.0f / 12.0f)));
+  e.susR = float(powc(O, (ld)sus * (ld)(1.0f / 12.0f)));
   e.attackRate = float(((ld)e.peakR - e.startR) / ((ld)fsr * attack * (ld)0.001f));
-  e.decayCoef = float(std::pow((ld)e.susR / e.peakR, 1.0L / ((ld)fsr * decay * (ld)0.001f)));
-  e.relCoef = float(std::pow(O, (ld)rel / (ld)(sr * 12)));
+  e.decayCoef = float(powc((ld)e.susR / e.peakR, 1.0L / ((ld)fsr * decay * (ld)0.001f)));
+  e.relCoef = float(powc(O, (ld)rel / (ld)(sr * 12)));
   e.velSens = f(0x251c);
   e.keyTrack = f(0x2248);
   e.keyRef = f(0x2364);

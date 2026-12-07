@@ -111,9 +111,13 @@ address-dependent pointer word at data+0x2058 is masked.
 | | Item | Notes |
 |---|---|---|
 | ✅ | Full-pack A/B: render every preset (~2,200) with a fixed MIDI phrase on old and new, report per-preset difference | tools/fullab (NOTES "Full-pack A/B"): 2242 presets: 26 % bit-exact, 96.3 % within -90 dB, 99.6 % within -60 dB; none with a measurable level/spectrum difference |
-| ⬜ | Listening tests on presets where random/rand() makes bit-exact comparison impossible | |
-| ⬜ | CPU profiling (the original was written for 2008 CPUs; should be fine) | |
-| ⬜ | Documentation, release packaging, archival copy of the original pack | |
+| ➖ | Listening tests | dropped (decision 2026-12-06): the full-pack A/B at 44.1/48/96k shows no level or spectrum difference anywhere |
+| ✅ | CPU profiling | rebuild uses 0.68x the original's CPU (225 presets, stress phrase); heaviest 20 % of one 2017 laptop core; NOTES "CPU" |
+| 🔶 | Audio Unit (AUv2) build for GarageBand / Logic | clap-wrapper AUv2 (aumu/Oatm/Fzpz), universal; auval in macOS CI (first run pending) |
+| ✅ | Rename to **Oatmeal64 by Fuzzpilz** | plugin name / vendor / bundle names / zips; IDs unchanged |
+| 🔶 | Release packaging (zips built for Linux / Windows; macOS from CI; tag 1.0 left) | per-OS zips with CLAP + VST3 (+ AU on macOS), factory bank, skins, banks pack, **the original manual (`oatmeal manual/`, required in every package)**, README with install notes + credits; tagged 1.0 on GitHub |
+| ⬜ | Archival copy of the original pack | |
+| ⬜ | Real-Mac testing (after release) | by friends with Macs; CI covers build + tests on arm64 and x86_64 |
 
 ---
 
@@ -125,15 +129,15 @@ address-dependent pointer word at data+0x2058 is masked.
 | ✅ | **M3 – Playable plugin** | M2 + filters + minimal shell | load in a DAW, play the simpler presets (no FX/LFO) |
 | ✅ | **M4 – Full voice** | modulation | most presets sound right "dry" |
 | ✅ | **M5 – Complete engine** | effects + arp | every preset reproduced; full-pack A/B report |
-| ⬜ | **M6 – Release** | presets, GUI, builds | 1.0 |
+| ⬜ | **M6 – Release** | CPU profile, AU, rename, packaging | Oatmeal64 by Fuzzpilz 1.0 |
 
 Suggested order: finish phase 1 → filters (phase 3) → minimal plugin shell (M3, so it can be played early) →
 modulation → effects → arp → presets → GUI → release. Harness additions are done just before the phase that needs them.
 
 ## Open decisions
 1. Plugin framework: JUCE (most hosts/formats, GPL or paid licence) or iPlug2 (permissive licence, lighter).
-2. Formats: VST3 + CLAP at minimum; LV2 for Linux hosts; AU only if a Mac build is wanted.
-3. Name: "Oatmeal" belongs to its author — release under a different name (e.g. "…compatible") or private use only.
+2. Formats: **decided — CLAP + VST3 everywhere, AU on macOS (GarageBand / Logic).**
+3. Name: **decided — "Oatmeal64 by Fuzzpilz"**, in honour of the creator; the goal is an exact 64-bit copy of Oatmeal. The original manual ships in every package.
 4. GUI: recreate the original look (the pack contains skins) or a new, resizable UI.
 5. Exactness target for randomised features: statistical match vs. bit-exact rand() emulation.
 

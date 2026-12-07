@@ -1,0 +1,381 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+<meta http-equiv="Content-Type" content="text/html; charset=ISO-8859-1">
+<title>Oatmeal</title>
+<link rel="STYLESHEET" href="style.css" type="text/css">
+<body>
+<div class="main">
+<h1>Oatmeal</h1>
+<p>
+Oatmeal is a simple two-oscillator subtractive synthesizer. This, as you may have gathered, is its documentation; call it a "manual" if you like. Behold:
+</p>
+<p>
+<img class="screenshot" src="gui.png" title="I'm so sorry." alt="(screenshot of Oatmeal's GUI)">
+</p>
+<p>
+There are several types of controls; here's how to operate them, so you don't have to spend decades puzzling out the incredibly complex manoeuvers necessary to move the knobs.
+</p>
+<ul>
+<li><h4>Status bar.</h4><p>Look at it. It's at the bottom of the UI. It tells you things worth knowing, such as the (more or less) precise value of the parameter belonging to the control you're hovering over.</p>
+<li><h4>Knobs.</h4><p>Because I do not hate you, the knobs are not controlled circularly; grab them with the left mouse button and drag vertically or horizontally; vertically moves them faster. To move them rather more slowly (which will be necessary for precise adjustments on many parameters), hold Ctrl, Shift, or both. Middle click to set them to exactly the central position, right click to set them to the default value.</p>
+<li><h4>Switches.</h4><p>Left click to advance the state of a knob, or right click for a context menu to select from all possible values. Middle click or Ctrl + left click to set the knob to the first value in the menu, which is always "off" where applicable.</p>
+<li><h4>Buttons.</h4><p>Left click them for things to happen.</p>
+<li><h4>XY pad.</h4><p>Drag it around with the left mouse button; hold Ctrl and/or Shift to do so more slowly; middle click to reset it to the center. Hold the right mouse button while dragging to keep the radius constant, moving the value in a circle around the center.</p>
+<li><h4>CC selector.</h4><p>Drag with the left mouse button. Do so further to the right to change the value more slowly. Rather more usefully, right click to make it switch to learn mode and move the controller you want it to use.</p>
+<li><h4>Pattern length slider.</h4><p>Drag with the left button.</p>
+</ul>
+<h2>Block-for-block information</h2>
+<p>
+Now that the screenshot (of the default skin - Oatmeal comes with a larger skin that is laid out in more or less the same way, and there are some nice third-party skins sprinkled here and there on the web) is almost (or entirely) out of view past the top of your browser window, it's time for some explanations on how things work and what the knobs and things do. First, let's follow the signal path:
+</p>
+<ul>
+
+<li><h4>Oscillator block (and noise)</h4><p>Upper half, left edge of the UI. This is where sound comes from: two oscillators and one noise source. The following parameters are shared by both oscillators:</p>
+<ul>
+<li>Waveform. You can choose between sine, sawtooth, pulse (square), triangle, user, and "user PWM". User PWM is somewhat esoteric: two oscillators, one inverted and shifted according to the PWM parameters - the "pulse" setting is actually precisely the same thing applied to the built-in saw waveform. Press the "edit" button below the waveform selector to edit the user waveform for that oscillator; more on this below.
+<li>Amp. Amplitude of the oscillator.
+<li>Tpitch (aftertouch &gt; pitch). The effect of note velocity and later pressure changes on the oscillator's pitch; see the "hodgepodge" block below.
+<li>Pulsewidth, PWM rate, PWM depth. These are ignored unless the waveform is "pulse" or "user PWM", in which case they set the base pulsewidth and the modulation rate and depth. Note the phase settings in the hodgepodge block.
+</ul>
+<p>Other oscillator parameters:</p>
+<ul>
+<li>Trans (transpose). Transposition of the second oscillator relative to the first (i.e. the voice's pitch).
+<li>Detune. Constant frequency shift of the second oscillator.
+<li>Touch (aftertouch &gt; osc amp). The effect of note velocity and pressure changes on both oscillators' amplitude.
+<li>Oscillator mix. Sets how the oscillators interact: normal (no interaction, just mixing), hardsync (oscillator 2's phase is reset when osc 1's passes zero), and FM (oscillator 1 modulates osc 2; osc 1 is muted).
+</ul>
+<p>The noise section can generate white noise or bandpassed noise. Parameters:</p>
+<ul>
+<li>Amp. Noise amplitude.
+<li>Touch. The effect of note velocity and pressure changes on the noise level.
+<li>Resonance. If this is 0, unfiltered white noise is generated. Higher values increase the resonance of the bandpass filter, making the output purer.
+<li>Transpose. Transposition of the filter's center frequency relative to the note.
+</ul>
+
+<li><h4>Filter block</h4><p>At the top, just to the right of the oscillator/noise block. Parameters:</p>
+<ul>
+<li>Filter type.
+<li>Filter 2 type; by default, the same type is used for both filters. Note that the second filter will be inactive no matter what you set here unless the first filter is on and filter doubling is enabled.
+<li>Double (filter doubling). If this is enabled, two copies of the filter are run in parallel or in series. See the "split", "mix", and "speed ratio" parameters.
+<li>Cutoff. Cutoff or center frequency of the filter.
+<li>Track (keytracking). In octaves/octave: thus if it is 1, an increase in the voice's pitch of one octave will cause the cutoff to increase by the same amount. By default, this means that a cutoff of 440 Hz and a keytracking factor of 1 results in the cutoff frequency always coinciding with the voice's pitch; but see the "cut ref" parameter in the tuning block.
+<li>Reso (resonance). Resonance of the filter (if applicable).
+<li>Split. If doubling is on, the second filter's cutoff frequency will be this much higher than the first's.
+<li>Mix. If doubling is on (parallel), this changes the output amplitude ratio between the two filters. In serial mode, a value of exactly 50% just places the filters in series; higher values mix the input signal into the second filter's input along with the first filter's output, and lower values result in some of the first filter's output being passed through the second filter.
+<li>Touch (aftertouch &gt; cutoff). The effect of note velocity and pressure changes on both filters' cutoff frequencies.
+<li>Mod (envelope modulation). Strength and direction of the filter envelope's effect.
+<li>Velocity. Effect of note velocity on the envelope modulation depth, <em>not</em> on the filter cutoff itself.
+<li>Filter envelope. For details, see the envelope block below.
+<li>Speed ratio. If doubling is on, the second filter's envelope will move at this rate relative to the first's.
+</ul>
+
+<li><h4>Envelope block</h4><p>Just below the filter block; this is the main amplitude envelope of the voice. The filter envelope works the same way, this being:</p>
+<ul>
+<li>Attack. The time it takes for the level to reach 1.
+<li>Hold. After reaching 1, the level stays there for this long.
+<li>Decay 1. The time it takes for the level to reach the breakpoint; <em>however, if the breakpoint is set to 1 (0 dB), this is skipped.</em>
+<li>Breakpoint. The point reached after the first decay phase (see just above to see what happens if you set this to 0 dB); immediately followed by
+<li>Decay 2. The time taken for the level to change from the breakpoint to the sustain level.
+<li>Sustain. Sustain level.
+<li>Release. Release time.
+</ul>
+
+<li><h4>Distortion block</h4><p>Below the amp envelope block. It should be noted that, depending on the settings, the distortion can actually take place before the filter; see the "mode" parameter below:</p>
+<ul>
+<li>Type. Hard clip, soft clip (tanh), sine (which can produce fm-like timbres or, failing that, horrible noise), or asymmetric.
+<li>Mode. This sets where the distortion is applied:
+<ul>
+<li>Global; i.e. once, after summing all the voices.
+<li>Per voice, after the filter.
+<li>Per voice, before the filter.
+<li>Double; i.e. per voice before the filter and then again after summing the voices.
+</ul>
+<li>Oversample. Oversamples the distortion to reduce aliasing. I recommend leaving this turned off unless there is audible aliasing; note that not all unpleasant frequency content is aliasing.
+<li>Pregain.
+<li>Limit. The level at which the signal is clipped (or the amplitude of the sine).
+<li>Postgain. In double mode, this is not applied to the per-voice distortion.
+</ul>
+
+<li><h4>Chorus block</h4><p>To the right of the distortion block, the first effect in the chain. Parameters:</p>
+<ul>
+<li>Mode. Sine, Ramp, and FM are essentially the same thing with different LFO shapes. Irregular is a bit different: the delay times of the voices vary randomly within the given range.
+<li>Mode (again). Mono, Stereo 1 or Stereo 2. Note that if the chorus is on and this is mono, any panning is lost.
+<li>Rate. On the normal settings, the LFOs' frequency. In irregular mode, it's a bit less obvious, but still related to the rate at which the delay times vary.
+<li>Delay. Minimum delay.
+<li>Range. Delay range. The maximum delay is the minimum delay plus this.
+<li>Feedback.
+<li>Mix. Dry/wet mix.
+<li>Voices. Number of voices to keep track of and add together.
+</ul>
+
+<li><h4>Delay block</h4><p>Above the chorus block; this is a delay or "echo" effect. Parameters:</p>
+<ul>
+<li>Unit. The unit in which the delay times are given.
+<li>Quantize. If this is enabled, the delay times are rounded to the nearest integer.
+<li>Input pan.
+<li>Rotation. Feedback rotation: the output sample pair is interpreted as a two-dimensional vector and rotated around the origin by this angle before being fed back. Can result in interesting stereo effects; for example, setting this to &plusmn;0.5&pi; and turning the input pan all the way in one direction results in what is often referred to as "ping-pong" delay.
+<li>Dry. Dry output gain.
+<li>Wet. Wet output gain.
+<li>Length (left and right). Length of the delay for each channel.
+<li>Feedback (left and right). Feedback for each channel.
+<li>Reverse (left and right). Reverse output: "output" means that the buffer is played in reverse, but fed back normally; "feedback" means that both playback and feedback are reversed.
+<li>Lowpass. Cutoff of the lowpass filter in the feedback loop.
+<li>Highpass. Cutoff of the highpass filter in the feedback loop.
+<li>On/off switch.
+</ul>
+
+<li><h4>Reverb block</h4><p>At the top, to the right of the delay block. A reverb, surprisingly enough. Parameters:</p>
+<ul>
+<li>Room size.
+<li>Length. The time the reverb takes to decay.
+<li>Predelay. If this is positive, the wet signal is delayed; otherwise, the dry signal.
+<li>Early (reflections). Adjusts the strength of the reverb's early reflections, somewhat softening harsh transients on higher settings.
+<li>Dull(ness). Cutoff of the reverb's internal lowpass filters.
+<li>Bright(ness). Cutoff of the reverb's internal highpass filters.
+<li>1, 2, 3, rotate. Parameters of the reverb model.
+<li>Dry and wet output gain.
+<li>On/off switch.
+</ul>
+
+<li><h4>EQ block</h4><p>Right edge, below the reverb and above the hodgepodge. It's a simple 5-band parametric equalizer. Parameters (per band):</p>
+<ul>
+<li>Type switch. Off, peak/notch, or low/high shelving.
+<li>Frequency. The band's center frequency.
+<li>Amp. The gain of the peak/notch or the shelf.
+<li>Slope. Sharpness of the peak or steepness of the shelf's slope. High values combined with large gains can cause ringing and audible peaking at the shelf edges.
+</ul>
+
+</ul>
+<p>
+The other blocks don't represent parts of the signal path; rather, they control various other things, such as LFOs and arpeggiation.
+</p>
+<ul>
+
+<li><h4>Pitch envelope block</h4><p>Hiding in the bottom right corner, this, when enabled, causes each voice's pitch to change over time.</p>
+<ul>
+<li>Start. The voice's initial pitch, relative to the note frequency.
+<li>Attack. The time that passes between start and peak; the frequency changes linearly.
+<li>Peak. The voice's pitch after the attack phase.
+<li>Decay. The time that passes between peak and sustain; the frequency changes exponentially.
+<li>Sustain. The pitch after attack and decay, until the voice is released.
+<li>Release. The rate at which the voice's pitch changes (exponentially) during release.
+<li>Velocity. Effect of note velocity on the envelope modulation depth, <em>not</em> on the pitch itself.
+<li>On/off switch.
+</ul>
+
+<li><h4>Mod envelope blocks</h4><p>Two additional per-voice modulation envelopes can be found on the left. Parameters:</p>
+<ul>
+<li>Attack, Hold, etcetera. The envelope.
+<li>Mod depth. The strength of the envelope's effect on the chosen target.
+<li>Mod target. The items to modulate. Most parameters will be modulated in one direction only; the effect on pitch and filter cutoffs is bipolar, with the sustain level as the rest point. If you target the speed of a global LFO, a global phantom mod envelope will be used.
+<li>Velocity. Effect of note velocity on the envelope modulation depth.
+</ul>
+
+<li><h4>Tuning block</h4><p>Top right. This block offers various ways of adjusting Oatmeal's tuning.</p>
+<ul>
+<li>Tune. This sets the frequency of middle A, by default 440 Hz.
+<li>Octave. This ridiculous parameter lets you change the meaning of the word "octave" (and everything that goes with it, such as those parameters that report their value in semitones) as far as the rest of Oatmeal is concerned.
+<li>Cut ref(erence). This sets the reference frequency (in semitones relative to middle A) used by the filter's keytracking.
+<li>Pan ref(erence). This sets the reference frequency used for pitch-based panning and envelope scaling - see the hodgepodge block.
+<li>Notes. Manual adjustment in case you don't want equal temperament.
+</ul>
+
+<li><h4>LFO block</h4><p>Oatmeal has two LFOs, bottom center. The parameters of both are more or less the same:</p>
+<ul>
+<li>Shape. Sine, saw, square, triangle, smooth random, stepping random, user. As with the oscillators, click the little button labelled "edit" below the selector to edit the user shape.
+<li>Mode. Each LFO can be used globally or independently per voice, the latter being particularly interesting when the LFO is set to random; when the LFO is global, it can also be made to reset each time a new note is pressed.
+<li>Unit. The unit in which the rate is given.
+<li>Rate. The LFO's period. For the random modes, this is the interval at which new values are picked.
+<li>Quant(ize). If this is on, the period is quantized to whole units.
+<li>Cut 1. The LFO's effect on the first filter's cutoff; this does <em>not</em> affect the second filter, if doubling is enabled.
+<li>Cut 2. The second filter's cutoff, if filter doubling is on.
+<li>Res(onance). Filter resonance.
+<li>Pitch.
+<li>Pan.
+<li>Rate2/1. The LFOs can modulate each other's speed. If a global LFO's rate is set to be modulated by a per-note LFO, a phantom global LFO is used instead.
+</ul>
+
+<li><h4>XY block</h4><p>Oatmeal has one of those XY pads that are all the rage with the kids these days. It's also the only part of it that's directly assignable to MIDI CCs.</p>
+<ul>
+<li>Mod depth. The strength of the effect of moving along the axis in question on the chosen target:
+<li>Mod target. The various things the XY pad can modulate.
+<li>CC selectors. As pointed out above, either set them directly or right click and move the controller in question. However, you can't use the learn feature to set both axes to the same controller - this is in case you have an actual physical item to use for this that is reluctant to send data on only one axis.
+<li>Vr (XY random radius) and vs (XY random rate). Oatmeal can vary the XY values automatically within a certain range and at a certain speed; the little circle on the display visualises this. Note that if you turn up the range, it'll take a period or two of the set rate to become visible.
+</ul>
+
+<li><h4>Arpeggiator block</h4><p>Oatmeal has a rather odd arpeggiator: notes and pattern are independent of each other, so that the result can be hard to predict.</p>
+<ul>
+<li>The pattern. The commands here have <em>nothing</em> to do with the notes set below: they operate only on the keys held by the user. In certain modes, the precise value of each step is disregarded and no distinction made except between on and off - see below.
+<ul>
+<li>Off. Note off, or if already off, do nothing.
+<li>Up. Next higher note; if there is no higher note, wrap to lowest.
+<li>Up, no wrap. Next higher note; if there is no higher, no change.
+<li>Down. Next lower note; if there is no lower note, wrap to highest.
+<li>Down, no wrap. Next lower note; if there is no lower, no change.
+<li>Continue. Don't change the note.
+<li>Continue direction. If the previous note was lower, play the next higher note (and wrap). If the previous note was higher, etc.
+<li>Continue direction, bounce. Same, but bounce instead of wrapping.
+<li>Return. Return to the previous note.
+<li>Return, up. Return to the previous note and go one note up (and wrap).
+<li>Return, down. Return to the previous note and go one note down (and wrap).
+<li>Top. Jump to the highest held note.
+<li>Bottom. Jump to the lowest held note.
+<li>Up or down. Randomly go one note up or down, wrap.
+<li>Up or down, no wrap. Randomly go one note up or down, but don't wrap.
+<li>Random. Randomly choose one of the notes held.
+</ul>
+<li>Pattern length. Move the slider with the triangular handle to change it.
+<li>Mode.
+<ul>
+<li>Pattern. Go through the held notes according to the pattern (see above); maintain a subsequence counter for <em>each</em> held note, going forward through the notes set below (plus the invisible unshifted note) as each note comes up.
+<li>Pattern (global subseq). Similar, but keep only one global subsequence counter.
+<li>Chord pattern. Interprets the notes as a chord rather than a subsequence, plays this chord over each held note as it passes them.
+<li>Chord. Disregards the specific values of the pattern switches and simply plays all held notes in all set transpositions on the non-off steps.
+<li>Transposed chords. Disregards the specific values of the pattern switches and plays the held chord transposed according to the shifts - chord pattern in reverse, if you will.
+</ul>
+<li>Unit. Unit in which the arp step is given.
+<li>Quantize. If this is set, the step is quantized to the nearest integer (or inverse of an integer, if below 1).
+<li>Step. The step rate of the arpeggiator.
+<li>Arp notes. Referred to above as "set notes", "transpositions", "shifts" - these are variously interpreted as a subsequence or a chord, depending on the arp mode. Note that you have to explicitly turn them on individually.
+</ul>
+
+<li><h4>"Hodgepodge" block</h4><p>This is where everything else went.</p>
+<ul>
+<li>Output gain.
+<li>Velocity sensitivity.
+<li>Aftertouch mode - note that the internal aftertouch variables get set by note-on velocity as well. This is why the aftertouch mode is initially set to "polyphonic" despite the poor availability of keyboards with polyphonic aftertouch.
+<li>Max polyphony. The maximum number of voices allowed to play at a time.
+<li>Polyphony mode. Polyphonic, monophonic, monophonic with legato - the point of "legato" being that the envelopes aren't retriggered if the voice is playing and not releasing.
+<li>Glide. The time taken for the pitch to slide from one note to the next.
+<li>Glide mode. The glide time can be scaled to take longer for greater (or smaller) intervals.
+<li>Bend range. Range of the pitch bend wheel.
+<li>Transpose. Global transposition.
+<li>Random pan. Random panning of each voice.
+<li>Freq &gt; pan. Panning by pitch - higher notes can be automatically panned further to the right (or left).
+<li>Freq &gt; env speed. Envelope speed scaling by pitch.
+<li>Random freq. Random pitch variation.
+<li>Random amp. Random amplitude variation.
+<li>Osc/PWM/LFO phase. Initial phase on a new voice (or when retriggering).
+<li>Osc/PWM/LFO rand(om phase). Phase range on a new voice (or when retriggering).
+<li>Osc/PWM/LFO phase retrigger. Whether to retrigger the phase on an old voice about to play a new note. If this is switched on for the oscillators, clicks are likely.
+</ul>
+
+<li><h4>MIDI settings page</h4><p><img src="midipg.png" alt="(screenshot of Oatmeal with the MIDI settings page open)"></p><p>Accessible through the "midi" button in the lower right corner, this page lets you assign MIDI control changes to various parameters, filter out MIDI channels and so forth.</p>
+<ul>
+<li>Channel switches. These are the toggle switches on the left, with the numbers; Oatmeal will ignore MIDI events on channels not checked here.
+<li>Sustain. If this is checked, Oatmeal will notice and use sustain pedals (CC 64).
+<li>Velocity box. This lets you alter Oatmeal's velocity response curve directly: draw with the left mouse button, hold Shift to make smooth bumps or Ctrl to smooth the present curve. A right click will rescale it so that it touches the top (as well as the bottom, if you're holding Shift). Middle click to reset to the default.
+<li>Aftertouch box. Use this if you wish to modify Oatmeal's interpretation of any aftertouch magic you may want to invoke. It works the same way as the velocity box.
+<li>CC selectors, target switches and depth knobs - these modulation settings work the same way as above.
+</ul>
+
+</ul>
+<h2>What do the buttons do?</h2>
+<p>
+There are several buttons on Oatmeal's GUI, and they do many (well, maybe one or two) exciting things! Let's learn about them.
+</p>
+<ul>
+<li>Waveform and LFO edit buttons - see below.
+<li>About - displays an about box.
+<li>Skin - lets you select a different skin, if you have any.
+<li>Random - generates a random patch in a less exhaustive, but slightly more useful way than the host could by just randomising all the parameters. Sometimes comes up with almost usable results.
+<li>&lt; and &gt;. These switch to the previous/next program, since some hosts are apparently too silly to include that sort of functionality.
+<li>!. Panic button - kills all notes and resets the effects.
+<li>Reset. <em>Handle with care!</em> Resets the current program to the Init patch.
+<li>Load/save patch/bank. I wonder what these do!
+<li>The MIDI settings page button in the lower right corner is replaced by a button that leads back to the main page if you're on any other page.
+</ul>
+<h2>Waveform editor</h2>
+<p>
+Normal view:
+</p>
+<p>
+<img class="screenshot" src="wfe.png" alt="(screenshot of Oatmeal's waveform editor in normal mode)">
+</p>
+<p>
+Edit the waveform by drawing with the left mouse button. Hold Shift and click the start and end points to draw a straight line; hold Ctrl for either click (or both) to disregard the mouse's y coordinate at that point and use the waveform's current value instead. Hold Ctrl and draw for local smoothing; the higher up the mouse is, the more smoothing is applied. Right click for a context menu offering you some options detailed below, as well as several presets (plus the generation of random waveforms) and the option to switch to spectral mode:
+</p>
+<p>
+<img class="screenshot" src="wfe2.png" alt="(screenshot of Oatmeal's waveform editor in spectral mode)">
+</p>
+<p>
+Magnitude above, phase below. As in normal mode, draw with the left mouse button; but here, holding Shift and dragging results in amplifying or attenuating the harmonics above the cursor, or below the cursor if you hold Ctrl instead. Middle click and drag to scroll.
+</p>
+<p>
+Apart from the presets, the context menu gives you the following options:
+</p>
+<ul>
+<li>Revert. Reverts to the last time you either switched presets or used the "apply" or "close" option below.
+<li>Undo. Undoes the last change.
+<li>Close. Closes the waveform editor and saves your changes.
+<li>Apply. Saves your changes for the "revert" option above.
+<li>Copy. Copies the waveform into an internal buffer (not the Windows clipboard) for pasting in other instances of the waveform editor (or as an additional safety against unwanted changes).
+<li>Paste. Pastes the internal buffer.
+<li>Fix. Removes any DC offset in the waveform and rescales it so that the maximum value is 1.
+<li>Soften. Softens the waveform.
+<li>Contract. Contracts peaks.
+<li>Expand. Expands peaks.
+<li>Contract/expand. Alternates between contracting and expanding peaks.
+<li>FM. Applies frequency modulation to the waveform.
+<li>Spectral Blur. Softens the spectrum (not necessarily the waveform).
+</ul>
+<h2>LFO shape editor</h2>
+<p>Screenshot:</p>
+<p><img class="screenshot" src="lfoe.png" alt="(screenshot of Oatmeal's LFO editor)"></p>
+<p>Draw as in the waveform editor; a middle click closes the LFO editor. Context menu:</p>
+<ul>
+<li>Fix. Offsets and scales so that the minimum and maximum value are 0 and 1.
+<li>Grid. Sets the number of spaces in the grid in the background to facilitate making rhythmic shapes.
+<li>Copy, Paste, Undo etc. as above.
+</ul>
+<h2>Skinning</h2>
+<p>
+Oatmeal is reasonably skinnable. Look at the files in the "oatmeal skins" subdirectory for details; the "default.oms" file will hopefully be somewhat instructive. If you're having problems because Oatmeal is set to an insufficient skin, delete the file "oatmeal skins\current" and it should revert to the default skin.
+</p>
+<h2>Acknowledgments</h2>
+<p>
+<img src="vstlogo.png" alt="VST logo">
+</p>
+<p>
+VST is a trademark of Steinberg Media Technologies GmbH.
+</p>
+<p>
+Because I am lazy, Oatmeal uses <a href="http://ldesoras.free.fr/">Laurent de Soras</a>' FFT code in a few places.
+</p>
+<p>
+PNG magic for the GUI is supplied by <a href="http://www.libpng.org/">libpng</a>.
+</p>
+<h2>Other things</h2>
+<p>Oatmeal uses sane names for note lengths wherever these are required. For those not accustomed to these, here's a handy-dandy translation chart:</p>
+<table>
+<tr><th>Sensible</th><th>Silly</th></tr>
+<tr><td>Whole note</td><td>Semibreve</td></tr>
+<tr><td>Half note</td><td>Minim</td></tr>
+<tr><td>Quarter note</td><td>Crotchet</td></tr>
+<tr><td>Eighth note</td><td>Quaver</td></tr>
+<tr><td>Sixteenth note</td><td>Semiquaver</td></tr>
+<tr><td>Thirty-second note</td><td>Demisemiquaver</td></tr>
+</table>
+<p>
+Oatmeal is freeware. Pass it around for free all you like (as long as you include this document), but don't sell it without my permission - we wouldn't want people paying money for this garbage, now would we? If you use it for anything very interesting, I'd like to know, but I wouldn't require it even if it were enforceable.
+</p>
+<p>
+For any further questions, you can reach me by <a href="mailto:fuzzpilz@gmx.net">email</a>. You might also check my <a href="http://bicycle-for-slugs.org">website</a>, such as it is, for other things. If you'd like to donate for some bizarre reason, a Paypal button exists somewhere in the vicinity of this text. If you don't like Paypal, email me for information.
+</p>
+<p>
+<form action="https://www.paypal.com/cgi-bin/webscr" method="post">
+<input type="hidden" name="cmd" value="_xclick">
+<input type="hidden" name="business" value="fuzzpilz@gmx.net">
+<input type="hidden" name="item_name" value="Fuzzpilz">
+<input type="hidden" name="no_note" value="1">
+<input type="hidden" name="currency_code" value="EUR">
+<input type="hidden" name="tax" value="0">
+<input type="image" src="https://www.paypal.com/en_US/i/btn/x-click-but21.gif" border="0" name="submit" alt="Make payments with PayPal - it's fast, free and secure!">
+</form>
+</p>
+<p>
+<em>- f</em>
+</p>
+</div>
+</body>
+</html>

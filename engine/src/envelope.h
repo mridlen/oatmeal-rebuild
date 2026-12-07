@@ -19,7 +19,10 @@ struct EnvelopeSettings {            // as stored in a program (the 0x44-byte en
   // derived per-sample coefficients (FUN_100522a0)
   float fadeRate = 0, attackRate = 0, decay1Mult = 1, decay2Mult = 1, releaseMult = 0, release2Mult = 0;
   int holdSamples = 0;
-  void update(int sampleRate);
+ private:
+  void compute(int sampleRate);
+ public:
+  void update(int sampleRate);   // memoised: the result depends only on the 8 fields above and the rate
   static EnvelopeSettings fromProgram(const unsigned char* programData, int blockOffset);  // e.g. 0x2018 = amp env
 };
 

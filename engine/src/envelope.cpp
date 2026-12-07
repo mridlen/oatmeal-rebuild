@@ -1,3 +1,4 @@
+#include "x87.h"
 #include "envelope.h"
 #include <cmath>
 #include <cstring>
@@ -27,7 +28,25 @@ inline float smoothstep(float a, float b, float x) {
 
 // FUN_100522a0: every coefficient is evaluated on the x87 (extended intermediates, sr as an integer operand) and
 // rounded once when stored; the sample counts are stored as floats before their 1/n exponents; pow = 80-bit _CIpow.
+namespace {
+struct EnvMemo { float in[8]; int sr = 0; bool used = false; EnvelopeSettings out; };
+}
+
+// The original recomputes these for every envelope of every voice on every block; with 80-bit pow (glibc powl, far
+// slower than the original's fyl2x/f2xm1) that was about half the CPU time. Inputs almost never change: a small
+// per-thread cache gives the identical result.
 void EnvelopeSettings::update(int sr) {
+  const float in[8] = {fadeMs, attackMs, holdMs, decay1Ms, decay2Ms, releaseMs, breakpoint, sustain};
+  uint32_t h = uint32_t(sr);
+  for (float f : in) { uint32_t u; std::memcpy(&u, &f, 4); h = (h ^ u) * 0x9e3779b1u; }
+  thread_local EnvMemo memo[64];
+  EnvMemo& m = memo[h >> 26];
+  if (m.used && m.sr == sr && std::memcmp(m.in, in, sizeof in) == 0) { *this = m.out; return; }
+  compute(sr);
+  std::memcpy(m.in, in, sizeof in); m.sr = sr; m.out = *this; m.used = true;
+}
+
+void EnvelopeSettings::compute(int sr) {
   using ld = long double;
   const ld isr = (ld)sr;
   fadeRate = float((ld)1000.f / (isr * (ld)fadeMs));
@@ -37,16 +56,16 @@ void EnvelopeSettings::update(int sr) {
   if (breakpoint > 0.998f) breakpoint = 1.f;
   {
     const float b = breakpoint < 1e-6f ? 1e-6f : breakpoint;
-    decay1Mult = float(std::pow((ld)b, 1.0L / (ld)count(decay1Ms, 0.001f)));
+    decay1Mult = float(powc((ld)b, 1.0L / (ld)count(decay1Ms, 0.001f)));
   }
   if (sustain > 0.998f) sustain = 1.f;
   {
     const float bp = breakpoint < 1e-6f ? 1e-6f : breakpoint;
     float r = float((ld)sustain / (ld)bp); if (r < 1e-6f) r = 1e-6f;
-    decay2Mult = float(std::pow((ld)r, 1.0L / (ld)count(decay2Ms, 0.001f)));
+    decay2Mult = float(powc((ld)r, 1.0L / (ld)count(decay2Ms, 0.001f)));
   }
-  releaseMult = float(std::pow(10.0L, (ld)-3.f / (ld)count(releaseMs, 0.001f)));
-  release2Mult = float(std::pow(10.0L, (ld)-3.f / (ld)count(releaseMs, 0.0005f)));
+  releaseMult = float(powc(10.0L, (ld)-3.f / (ld)count(releaseMs, 0.001f)));
+  release2Mult = float(powc(10.0L, (ld)-3.f / (ld)count(releaseMs, 0.0005f)));
 }
 
 EnvelopeSettings EnvelopeSettings::fromProgram(const unsigned char* d, int off) {
@@ -58,7 +77,7 @@ EnvelopeSettings EnvelopeSettings::fromProgram(const unsigned char* d, int off) 
 }
 
 void Envelope::setSampleRate(int sr) {
-  smooth_ = float(1.0L - std::pow(10.0L, (long double)-1.f / ((long double)sr * (long double)0.0005f)));   // x87
+  smooth_ = float(1.0L - powc(10.0L, (long double)-1.f / ((long double)sr * (long double)0.0005f)));   // x87
 }
 
 float Envelope::shaped(const EnvelopeSettings& s) const {
@@ -101,11 +120,11 @@ bool Envelope::process(const EnvelopeSettings& s, float* out, int n, float speed
   const float bp = s.breakpoint < 1e-4f ? 1e-4f : s.breakpoint;
   const float sus = s.sustain < 1e-4f ? 1e-4f : s.sustain;
   using ld = long double;   // _CIpow: 80-bit pow, rounded on store
-  const float d1 = float(std::pow((ld)s.decay1Mult, (ld)speed));
-  const float d2 = float(std::pow((ld)s.decay2Mult, (ld)speed));
+  const float d1 = float(powc((ld)s.decay1Mult, (ld)speed));
+  const float d2 = float(powc((ld)s.decay2Mult, (ld)speed));
   const float relSpeed = slowRelease ? float((ld)speed * (ld)0.0078125f) : speed;
-  const float rel = float(std::pow((ld)s.releaseMult, (ld)relSpeed));
-  const float rel2 = float(std::pow((ld)s.release2Mult, (ld)speed));
+  const float rel = float(powc((ld)s.releaseMult, (ld)relSpeed));
+  const float rel2 = float(powc((ld)s.release2Mult, (ld)speed));
   // block-start direction fix-ups for decay 2
   if (state_ == Decay2Down) { if (sus > bp) state_ = Decay2Up; else if (bp == sus) state_ = Sustain; }
   else if (state_ == Decay2Up) { if (bp > sus) state_ = Decay2Down; else if (bp == sus) state_ = Sustain; }
@@ -200,7 +219,7 @@ float Envelope::processBlock(const EnvelopeSettings& s, int n, float speed, bool
   float bp = s.breakpoint;
   if (bp < 9.99999997e-07f) bp = 9.99999997e-07f;
   const float sus = s.sustain;
-  const float rel = pedal ? float(std::pow((ld)s.releaseMult, (ld)0.0078125)) : s.releaseMult;
+  const float rel = pedal ? float(powc((ld)s.releaseMult, (ld)0.0078125)) : s.releaseMult;
   const ld ns = (ld)n * (ld)speed;
   int st = state_;
   // direction fix-ups for decay 2
@@ -229,17 +248,17 @@ float Envelope::processBlock(const EnvelopeSettings& s, int n, float speed, bool
     if (holdLeft_ < 0) st = bp < 1.f ? Decay1 : sus < 1.f ? Decay2Down : Sustain;
   }
   if (st == Decay1) {
-    const ld v = std::pow((ld)s.decay1Mult, ns) * (ld)x_;
+    const ld v = powc((ld)s.decay1Mult, ns) * (ld)x_;
     x_ = float(v);
     if (v <= bp) st = bp < sus ? Decay2Up : bp > sus ? Decay2Down : Sustain;
   }
   if (st == Decay2Down) {
-    const ld v = std::pow((ld)s.decay2Mult, ns) * (ld)x_;
+    const ld v = powc((ld)s.decay2Mult, ns) * (ld)x_;
     x_ = float(v);
     if (v <= sus) { st = Sustain; x_ = sus; }
   }
   if (st == Decay2Up) {
-    const ld v = std::pow((ld)s.decay2Mult, ns) * (ld)x_;
+    const ld v = powc((ld)s.decay2Mult, ns) * (ld)x_;
     x_ = float(v);
     if (v >= sus) { st = Sustain; x_ = sus; }
   }
@@ -248,7 +267,7 @@ float Envelope::processBlock(const EnvelopeSettings& s, int n, float speed, bool
     if (!(sus >= 0.00100000005f)) { x_ = 0; st = Off; }
   }
   if (st == Release || st == FastRelease) {
-    const ld v = std::pow((ld)(st == Release ? rel : s.release2Mult), ns) * (ld)x_;
+    const ld v = powc((ld)(st == Release ? rel : s.release2Mult), ns) * (ld)x_;
     x_ = float(v);
     if (v < (ld)0.00100000005f) { x_ = 0; st = Off; }
   }

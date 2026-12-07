@@ -1,0 +1,21 @@
+body{background-color:#B6B0A0;color:#53482D;padding:0;margin:0;border:0;font-size:10pt;font-family:verdana,sans-serif}
+img{padding:0;margin:0;border:0}
+img.screenshot{border:1px solid #9D8754;margin:2em}
+
+a{text-decoration:none;font-weight:bold}
+a:link{color:#53482D}
+a:visited{color:#73684D}
+a:active{color:#53482D}
+a:hover{color:#F3E8CD}
+
+p {padding:0;border:0;margin-left:0;margin-right:0;margin-top:0.5em;margin-bottom:0.5em}
+
+.main {border:1px solid #9D8754;background-color:#C3B593}
+div.main {margin:4em;padding:2em}
+.main h1 {font-size:16pt;font-weight:bold;text-decoration:none;font-style:normal}
+.main h2 {font-size:12pt;font-weight:bold;text-decoration:none;font-style:normal}
+.main h4 {font-size:10pt;font-weight:bold;text-decoration:none;font-style:normal}
+
+table {border:1px solid #9D8754;border-collapse:collapse;background-color:#F3E8CD}
+th {border:1px solid #9D8754;margin:0;padding:0.25em}
+td {border:1px solid #9D8754;margin:0;padding:0.25em}

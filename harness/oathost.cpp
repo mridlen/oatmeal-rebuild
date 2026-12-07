@@ -257,6 +257,7 @@ int main(int argc, char** argv) {
     std::vector<float> L(g_block), R(g_block), out; out.reserve(total * 2);
     std::vector<VstMidiEvent> mev(1024); VstEvents ve;
     size_t ei = 0;
+    LARGE_INTEGER tq0, tq1, tqf; QueryPerformanceFrequency(&tqf); QueryPerformanceCounter(&tq0);
     for (long pos = 0; pos < total; pos += g_block) {
       int n = (int)std::min<long>(g_block, total - pos), k = 0;
       while (ei < evs.size() && evs[ei].frame < pos + n && k < 1024) {
@@ -275,6 +276,8 @@ int main(int argc, char** argv) {
       e->processReplacing(e, ins, outs, n);
       for (int i = 0; i < n; i++) { out.push_back(L[i]); out.push_back(R[i]); }
     }
+    QueryPerformanceCounter(&tq1);
+    if (getenv("OAT_TIME")) fprintf(stderr, "render time %.1f ms\n", 1000.0 * double(tq1.QuadPart - tq0.QuadPart) / double(tqf.QuadPart));
     disp(effMainsChanged, 0, 0);
     if (g_randLog) fclose(g_randLog);
     FILE* o = fopen(argv[6], "wb"); if (!o) die("cannot write wav");

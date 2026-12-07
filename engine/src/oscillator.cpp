@@ -1,3 +1,4 @@
+#include "x87.h"
 #include "oscillator.h"
 #include <cmath>
 #include "blep_tables.h"
@@ -52,8 +53,8 @@ void Oscillator::render(const OscIO& io, int n) {
   float fmA = 1.f, fmB = 0.5f;
   if (io.modOut) {
     const float sr = float(io.sampleRate);
-    fmA = float(1.0L - std::pow(10.0L, (ld)-3.0f / ((ld)sr * (ld)0.002f)));
-    fmB = float(std::pow(10.0L, (ld)-2.0f / ((ld)sr * (ld)0.01f)));
+    fmA = float(1.0L - powc(10.0L, (ld)-3.0f / ((ld)sr * (ld)0.002f)));
+    fmB = float(powc(10.0L, (ld)-2.0f / ((ld)sr * (ld)0.01f)));
   }
   const float fmC = float((ld)fmB + fmB - 1.0L);
 

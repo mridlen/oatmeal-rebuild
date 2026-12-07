@@ -24,7 +24,7 @@ bool Eq::process(const Patch& p, int sr, float* L, float* R, int n, bool signal)
   for (b = 0; b < 5; b++) {
     const int type = p.i(0x243c + 4 * b);
     if (type == 0) continue;
-    const float A = float(std::pow(10.0L, (ld)p.f(0x2414 + 4 * b) * (ld)0.025f));
+    const float A = float(powc(10.0L, (ld)p.f(0x2414 + 4 * b) * (ld)0.025f));
     const float invA = float(1.0L / (ld)A);
     const float Q = p.f(0x2428 + 4 * b);
     ld w = (ld)3.14159274f * (ld)p.f(0x2400 + 4 * b);
@@ -482,7 +482,7 @@ bool Reverb::process(const Patch& p, int sr, float* L, float* R, int n, bool sig
   const float srF = float(sr);
   if (p.f(0x21fc) < 30.0f) {
     const float inv = float(1.0L / ((ld)srF * (ld)p.f(0x21fc)));
-    for (int j = 0; j < 8; j++) g[j] = float(std::pow(10.0L, (ld)len_[j] * (ld)inv * (ld)-3.0f));
+    for (int j = 0; j < 8; j++) g[j] = float(powc(10.0L, (ld)len_[j] * (ld)inv * (ld)-3.0f));
   } else for (int j = 0; j < 8; j++) g[j] = 1.f;
   const float cr = float(x87cos((ld)p.f(0x221c))), sr_ = float(x87sin((ld)p.f(0x221c)));
   const float dry = p.f(0x2208), wet = p.f(0x220c);
@@ -680,8 +680,8 @@ void Distortion::process(const Patch& p, int sr, float* L, float* R, int n, cons
   }
   const float mod = float(((a * (ld)X + b * (ld)Y) + c) * (ld)30.0f);
   const float lim = float((ld)p.f(0x2344) - (ld)mod);
-  const float pre = float(std::pow(10.0L, ((ld)p.f(0x2348) - (ld)lim) * (ld)0.0500000007f));
-  ld post = std::pow(10.0L, (((ld)lim + (ld)p.f(0x234c)) + (ld)mod) * (ld)0.0500000007f);
+  const float pre = float(powc(10.0L, ((ld)p.f(0x2348) - (ld)lim) * (ld)0.0500000007f));
+  ld post = powc(10.0L, (((ld)lim + (ld)p.f(0x234c)) + (ld)mod) * (ld)0.0500000007f);
   if (p.i(0x2340) == 3 && !global) post = 1.0L;
   if (first_) { first_ = false; pre_ = pre; post_ = float(post); }
   const ld inv = 1.0L / (ld)n;

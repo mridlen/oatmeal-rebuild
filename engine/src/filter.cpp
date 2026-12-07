@@ -71,7 +71,7 @@ void Filter::process(const Patch& p, int sampleRate, float* buf, int n, const Fi
   es.update(sampleRate);
   float env = env_.processBlock(es, n, in.envSpeed, in.pedal);
   const float sens = p.f(0x2518);
-  if (sens > 0.00100000005f) env = float(std::pow((ld)in.velocity, (ld)sens + (ld)sens) * (ld)env);
+  if (sens > 0.00100000005f) env = float(powc((ld)in.velocity, (ld)sens + (ld)sens) * (ld)env);
   else if (sens < -0.00100000005f) env = float(((ld)in.velocity * (ld)sens + 1.0L) * (ld)env);
 
   // cutoff (Hz): c^3 * 10980 + 20, aftertouch, keytrack
@@ -80,7 +80,7 @@ void Filter::process(const Patch& p, int sampleRate, float* buf, int n, const Fi
   const ld O = p.f(0x2358);
   const float at = p.f(0x20fc);
   if (std::fabs(at) > 9.99999975e-05f)
-    cut = float(std::pow(O, (ld)in.aftertouch * (ld)at * (ld)0.0833333358f) * (ld)cut);
+    cut = float(powc(O, (ld)in.aftertouch * (ld)at * (ld)0.0833333358f) * (ld)cut);
   const float kt = p.f(0x20ec);
   if (std::fabs(kt) > 9.99999997e-07f) {
     float m = in.keyMul;
@@ -126,9 +126,9 @@ void Filter::process(const Patch& p, int sampleRate, float* buf, int n, const Fi
           (ld)fC) * (ld)4.0f;
   if (second_) E += (ld)p.f(0x20f0) + (ld)p.f(0x20f0);
   E += (ld)envmod * (ld)env * (ld)8.f;
-  ld cl = std::pow(O, E) * (ld)cut;
+  ld cl = powc(O, E) * (ld)cut;
   if (std::fabs(in.cutoffMod) > 9.99999975e-05f)
-    cl = std::pow(O, (ld)in.cutoffMod * (ld)0.0833333358f) * (ld)float(cl);
+    cl = powc(O, (ld)in.cutoffMod * (ld)0.0833333358f) * (ld)float(cl);
   if (cl < 5.0L) cl = 5.0L;
   // resonance (10007a58): r = (lfo2*L2res + lfo1*L1res) * (1-reso) + reso; each further term t adds
   // t > 0 ? (1-reso)*t : t*reso (X sum * X, float(Y sum * Y), CC sum, then the matrix term)
@@ -152,7 +152,7 @@ void Filter::process(const Patch& p, int sampleRate, float* buf, int n, const Fi
     const ld lim = (ld)3.14159274f * (ld)0.980000019f;
     if ((ld)wv > lim) wv = float(lim);
   }
-  const float sm = float(1.0L - std::pow(10.0L, ((ld)(-n) * (ld)1.5f) / ((ld)sr * (ld)0.0200000014f)));
+  const float sm = float(1.0L - powc(10.0L, ((ld)(-n) * (ld)1.5f) / ((ld)sr * (ld)0.0200000014f)));
 
   switch (t) {
     case 1:

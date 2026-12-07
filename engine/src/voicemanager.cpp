@@ -1,3 +1,4 @@
+#include "x87.h"
 #include "voicemanager.h"
 
 namespace oatmeal {
@@ -97,8 +98,8 @@ void VoiceManager::allocate(const Patch& p, double freq, int note, float vel) {
 
 namespace {
 inline float depthMul(float acc, float d, float v) {   // see Voice (1000c3f5)
-  if (d > 0.f) { const ld k = std::pow(10.0L, (ld)d * (ld)-3.0f); return float(((1.0L - k) * (ld)v + k) * (ld)acc); }
-  const ld k = std::pow(10.0L, (ld)d * (ld)3.0f);
+  if (d > 0.f) { const ld k = powc(10.0L, (ld)d * (ld)-3.0f); return float(((1.0L - k) * (ld)v + k) * (ld)acc); }
+  const ld k = powc(10.0L, (ld)d * (ld)3.0f);
   return float(((1.0L - (ld)v) * (1.0L - k) + k) * (ld)acc);
 }
 }  // namespace
@@ -144,7 +145,7 @@ bool VoiceManager::render(const Patch& p, const MidiState& midi, float* outL, fl
       term(yT(s), 30, (ld)Y * (ld)yD(s));
       for (int k = 0; k < 6; k++) term(cT(k, s), 31, (ld)cD(k, s) * (ld)CC[k]);
     }
-    const float speed = sp != 0.f ? float(std::pow(2.0L, (ld)sp + (ld)sp)) : 1.f;
+    const float speed = sp != 0.f ? float(powc(2.0L, (ld)sp + (ld)sp)) : 1.f;
     for (int k = 0; k < 2; k++) {
       EnvelopeSettings ms = EnvelopeSettings::fromProgram(p.data(), k ? 0x24b0 : 0x2450);
       ms.update(sr_);
@@ -168,8 +169,8 @@ bool VoiceManager::render(const Patch& p, const MidiState& midi, float* outL, fl
       }
     }
     const float f1 = float(s1), f2 = float(s2);
-    const float sp1 = std::fabs(s1) > (ld)0.001f ? float(std::pow(2.0L, (ld)f1 + (ld)f1)) : 1.f;
-    const float sp2 = std::fabs(f2) > 0.001f ? float(std::pow(2.0L, (ld)f2 + (ld)f2)) : 1.f;
+    const float sp1 = std::fabs(s1) > (ld)0.001f ? float(powc(2.0L, (ld)f1 + (ld)f1)) : 1.f;
+    const float sp2 = std::fabs(f2) > 0.001f ? float(powc(2.0L, (ld)f2 + (ld)f2)) : 1.f;
     const float fn = float(n);
     const int n1 = int((int64_t)(((ld)p.f(0x2194) * (ld)glfo2_ * (ld)3.0f + (ld)sp1) * (ld)fn + 0.5L));
     lfo1 = float(glfo_[0].tick(p, ctx_, n1, X, Y, mainRand_));
@@ -195,9 +196,9 @@ bool VoiceManager::render(const Patch& p, const MidiState& midi, float* outL, fl
     float a = amt(p.f(0x216c));
     const ld sv = sum(10);
     const float sf = float(sv);
-    if (std::fabs(sv) > (ld)0.005f) a = float(std::pow(O, (ld)sf * (ld)4.0f) * (ld)a);
+    if (std::fabs(sv) > (ld)0.005f) a = float(powc(O, (ld)sf * (ld)4.0f) * (ld)a);
     if (std::fabs(sf) > 0.005f) {
-      const ld k = std::pow(2.0L, (ld)sf * (ld)4.0f);
+      const ld k = powc(2.0L, (ld)sf * (ld)4.0f);
       vm.pan1 = float((ld)b * (ld)p.f(0x23f8) * k);
       lfo1 = float(k * (ld)lfo1);
     } else vm.pan1 = float((ld)b * (ld)p.f(0x23f8));
@@ -208,9 +209,9 @@ bool VoiceManager::render(const Patch& p, const MidiState& midi, float* outL, fl
     float a = amt(p.f(0x2190));
     const ld sv = sum(11);
     const float sf = float(sv);
-    if (std::fabs(sv) > (ld)0.005f) a = float(std::pow(O, (ld)sf * (ld)4.0f) * (ld)a);
+    if (std::fabs(sv) > (ld)0.005f) a = float(powc(O, (ld)sf * (ld)4.0f) * (ld)a);
     if (std::fabs(sf) > 0.005f) {
-      const ld k = std::pow(2.0L, (ld)sf * (ld)4.0f);
+      const ld k = powc(2.0L, (ld)sf * (ld)4.0f);
       vm.pan2 = float(k * (ld)p.f(0x23fc) * (ld)b);
       lfo2 = float(k * (ld)lfo2);
     } else vm.pan2 = float((ld)b * (ld)p.f(0x23fc));
