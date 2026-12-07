@@ -141,4 +141,6 @@ if(APPLE AND OATMEAL_VST3 AND OATMEAL_AU)
   target_add_auv2_wrapper(TARGET oatmeal_auv2 OUTPUT_NAME "Oatmeal64" BUNDLE_IDENTIFIER "org.oatmeal-rebuild.oatmeal64"
     BUNDLE_VERSION "1.0.0" MANUFACTURER_NAME "Fuzzpilz" MANUFACTURER_CODE "Fzpz" SUBTYPE_CODE "Oatm"
     INSTRUMENT_TYPE "aumu")
+  target_sources(oatmeal_auv2-build-helper PRIVATE plugin/au_helper_stubs.cpp)
+  target_include_directories(oatmeal_auv2-build-helper PRIVATE ${TP}/clap/include ${TP}/clap-wrapper/src)
 endif()
